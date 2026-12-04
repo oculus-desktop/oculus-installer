@@ -21,13 +21,13 @@
  * disk, mounts it at /mnt/sysroot and deploys the offline os-image from the Live ISO with
  * `bootc install to-filesystem`, leaving the installed system tracking the registry image.
  */
-[DBus (name = "io.oculusdesktop.InstallerDaemon")]
+[DBus (name = "com.oculusdesktop.InstallerDaemon")]
 public class InstallerDaemon.BootcBackend : GLib.Object {
     public signal void on_log_message (InstallerDaemon.LogLevel level, string message);
     public signal void on_status (InstallerDaemon.Status status);
     public signal void on_error (InstallerDaemon.Error error);
 
-    private const string POLKIT_ACTION = "io.oculusdesktop.installer.install";
+    private const string POLKIT_ACTION = "com.oculusdesktop.installer.install";
     private const string SYSROOT = "/mnt/sysroot";
     private const string ROOT_MAPPER = "oculus-root";
     private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
@@ -503,6 +503,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         podman += "--privileged";
         podman += "--pid=host";
         podman += "--security-opt=label=type:unconfined_t";
+        podman += "--pull=never";
         podman += "-v";
         podman += "/dev:/dev";
         podman += "-v";
@@ -548,8 +549,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             GLib.FileUtils.set_contents ("/run/oculus-installer/storage.conf", conf);
 
             // bootc reads the image from containers-storage inside the container, so it needs the same view
-            container_mounts += "/run/oculus-installer/storage.conf:/etc/containers/storage.conf:ro";
-            container_mounts += "%s:%s:ro".printf (Config.SOURCE_PATH, Config.SOURCE_PATH);
+            // bootc opens containers-storage with /usr/lib/containers/storage as its read-only image store
+            container_mounts += "%s:/usr/lib/containers/storage:ro".printf (Config.SOURCE_PATH);
 
             GLib.Environment.set_variable ("CONTAINERS_STORAGE_CONF", "/run/oculus-installer/storage.conf", true);
         } else {

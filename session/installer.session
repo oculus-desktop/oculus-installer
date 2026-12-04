@@ -1,4 +1,4 @@
 [GNOME Session]
 Name=Installer
-RequiredComponents=io.oculusdesktop.installer.compositor;org.gnome.SettingsDaemon.MediaKeys;org.gnome.SettingsDaemon.Power;org.gnome.SettingsDaemon.XSettings;io.oculusdesktop.installer;
+RequiredComponents=com.oculusdesktop.installer.compositor;org.gnome.SettingsDaemon.MediaKeys;org.gnome.SettingsDaemon.Power;org.gnome.SettingsDaemon.XSettings;com.oculusdesktop.installer;
 DesktopName=Installer

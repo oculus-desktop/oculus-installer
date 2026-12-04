@@ -26,11 +26,11 @@ Changes are kept downstream; elementary does not accept AI-assisted patches.
 
 `granite-7` and `pantheon-wayland` come from the Oculus `pantheon-repo`.
 
-    build/src/io.oculusdesktop.installer --self-test   # headless backend self test
-    build/src/io.oculusdesktop.installer --test        # non-destructive GUI mode
+    build/src/com.oculusdesktop.installer --self-test   # headless backend self test
+    build/src/com.oculusdesktop.installer --test        # non-destructive GUI mode
 
-Listing drives and installing needs the `io.oculusdesktop.installer-daemon` D-Bus service (root, Live ISO only)
-and the polkit action `io.oculusdesktop.installer.install`.
+Listing drives and installing needs the `com.oculusdesktop.installer-daemon` D-Bus service (root, Live ISO only)
+and the polkit action `com.oculusdesktop.installer.install`.
 
 ## Offline image
 

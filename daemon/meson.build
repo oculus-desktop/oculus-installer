@@ -24,11 +24,11 @@ daemon_config_file = configure_file(
 systemdunitdir = systemd_dep.get_pkgconfig_variable('systemdsystemunitdir')
 
 install_data(
-    'io.oculusdesktop.InstallerDaemon.service',
+    'com.oculusdesktop.InstallerDaemon.service',
     install_dir: systemdunitdir
 )
 
-install_data('io.oculusdesktop.InstallerDaemon.conf', install_dir : get_option('datadir') / 'dbus-1' / 'system.d')
+install_data('com.oculusdesktop.InstallerDaemon.conf', install_dir : get_option('datadir') / 'dbus-1' / 'system.d')
 
 executable(meson.project_name() + '-daemon', vala_files, daemon_config_file,
            dependencies : daemon_dependencies,

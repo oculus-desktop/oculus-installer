@@ -13,7 +13,7 @@ private static GLib.MainLoop loop;
 
 private void on_bus_acquired (GLib.DBusConnection connection, string name) {
     try {
-        connection.register_object ("/io/oculusdesktop/InstallerDaemon", new InstallerDaemon.BootcBackend ());
+        connection.register_object ("/com/oculusdesktop/InstallerDaemon", new InstallerDaemon.BootcBackend ());
     } catch (GLib.Error e) {
         critical ("Unable to register the object: %s", e.message);
     }
@@ -24,7 +24,7 @@ public static int main (string[] args) {
 
     var owner_id = GLib.Bus.own_name (
         GLib.BusType.SYSTEM,
-        "io.oculusdesktop.InstallerDaemon",
+        "com.oculusdesktop.InstallerDaemon",
         GLib.BusNameOwnerFlags.NONE,
         on_bus_acquired,
         () => { },

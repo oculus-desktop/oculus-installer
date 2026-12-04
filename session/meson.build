@@ -31,7 +31,7 @@ service_config.set('bindir', prefix / get_option('bindir'))
 
 configure_file(
     input: 'compositor@wayland.service.in',
-    output: 'io.oculusdesktop.installer.compositor@wayland.service',
+    output: 'com.oculusdesktop.installer.compositor@wayland.service',
     install: true,
     install_dir: systemd_userunitdir,
     configuration: service_config
@@ -39,13 +39,13 @@ configure_file(
 
 install_data(
     'installer.target',
-    rename: 'io.oculusdesktop.installer.target',
+    rename: 'com.oculusdesktop.installer.target',
     install_dir: systemd_userunitdir
 )
 
 configure_file(
     input: 'installer.service.in',
-    output: 'io.oculusdesktop.installer.service',
+    output: 'com.oculusdesktop.installer.service',
     configuration: service_config,
     install: true,
     install_dir: systemd_userunitdir

@@ -40,7 +40,7 @@ public class Installer.CheckView : AbstractInstallerView {
     }
 
     construct {
-        var image = new Gtk.Image.from_icon_name ("io.oculusdesktop.installer.caution") {
+        var image = new Gtk.Image.from_icon_name ("com.oculusdesktop.installer.caution") {
             pixel_size = 128,
             valign = Gtk.Align.END
         };

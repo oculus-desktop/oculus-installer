@@ -2,7 +2,7 @@
 Name=Install Oculus Desktop
 Comment=Install the system
 Exec=gnome-session-quit --no-prompt
-Icon=io.oculusdesktop.installer
+Icon=com.oculusdesktop.installer
 Terminal=false
 Type=Application
 StartupNotify=true

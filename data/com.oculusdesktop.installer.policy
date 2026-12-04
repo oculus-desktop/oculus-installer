@@ -5,10 +5,10 @@
   <vendor>Oculus Desktop Project</vendor>
   <vendor_url>https://oculusdesktop.com/</vendor_url>
 
-  <action id="io.oculusdesktop.installer.install">
+  <action id="com.oculusdesktop.installer.install">
     <description>Install Oculus Desktop</description>
     <message>Authentication is required to partition drives and install Oculus Desktop</message>
-    <icon_name>io.oculusdesktop.installer</icon_name>
+    <icon_name>com.oculusdesktop.installer</icon_name>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>

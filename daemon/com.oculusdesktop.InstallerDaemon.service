@@ -6,8 +6,8 @@ ConditionPathExists=/run/install/oculus-os-image
 [Service]
 Type=dbus
 Restart=always
-BusName=io.oculusdesktop.InstallerDaemon
-ExecStart=io.oculusdesktop.installer-daemon
+BusName=com.oculusdesktop.InstallerDaemon
+ExecStart=com.oculusdesktop.installer-daemon
 
 [Install]
 WantedBy=multi-user.target

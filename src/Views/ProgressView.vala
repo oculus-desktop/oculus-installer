@@ -34,7 +34,7 @@ public class ProgressView : Adw.NavigationPage {
             // In case the wallpaper can't be loaded, we don't want an icon or text
             icon_name = "invalid-icon-name"
         };
-        logo.custom_image = Gdk.Texture.from_resource ("/io/oculusdesktop/installer/wallpaper.jpg");
+        logo.custom_image = Gdk.Texture.from_resource ("/com/oculusdesktop/installer/wallpaper.jpg");
 
         var icon = new Gtk.Image () {
             icon_name = logo_icon_name + "-symbolic",

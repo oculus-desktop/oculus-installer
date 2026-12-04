@@ -17,7 +17,7 @@ public class Installer.App : Gtk.Application {
 
     public App () {
         Object (
-            application_id: "io.oculusdesktop.installer",
+            application_id: "com.oculusdesktop.installer",
             flags: ApplicationFlags.FLAGS_NONE
         );
     }

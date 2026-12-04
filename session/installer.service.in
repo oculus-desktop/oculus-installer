@@ -4,6 +4,6 @@ After=gnome-session-initialized.target
 
 [Service]
 Type=exec
-ExecStart=@bindir@/io.oculusdesktop.installer
+ExecStart=@bindir@/com.oculusdesktop.installer
 Restart=on-failure
 Slice=session.slice

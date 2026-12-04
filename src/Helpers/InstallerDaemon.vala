@@ -21,7 +21,7 @@ public class Installer.Daemon {
 
     private const int DBUS_TIMEOUT_MSEC = 600 * 1000;
 
-    [DBus (name = "io.oculusdesktop.InstallerDaemon")]
+    [DBus (name = "com.oculusdesktop.InstallerDaemon")]
     private interface InstallerInterface : GLib.DBusProxy {
         public signal void on_error (InstallerDaemon.Error error);
         public signal void on_status (InstallerDaemon.Status status);
@@ -47,7 +47,7 @@ public class Installer.Daemon {
 
     private Daemon () {
         try {
-            daemon = Bus.get_proxy_sync (BusType.SYSTEM, "io.oculusdesktop.InstallerDaemon", "/io/oculusdesktop/InstallerDaemon");
+            daemon = Bus.get_proxy_sync (BusType.SYSTEM, "com.oculusdesktop.InstallerDaemon", "/com/oculusdesktop/InstallerDaemon");
         } catch (Error e) {
             critical ("Unable to connect to daemon: %s", e.message);
             return;

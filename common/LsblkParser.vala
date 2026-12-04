@@ -247,7 +247,7 @@ namespace InstallerDaemon.Lsblk {
 }""";
 
     /**
-     * Headless self test used by `io.oculusdesktop.installer --self-test` and the unit tests.
+     * Headless self test used by `com.oculusdesktop.installer --self-test` and the unit tests.
      * Returns an error message, or null when everything is fine.
      */
     public string? self_test () {

@@ -45,13 +45,13 @@ jobs:
         run: DESTDIR="$PWD/out" ninja -C build install
 
       - name: Headless backend self test
-        run: build/src/io.oculusdesktop.installer --self-test
+        run: build/src/com.oculusdesktop.installer --self-test
 
       - name: Smoke test in --test mode
         run: |
           # The wizard must start under a virtual display; it runs until killed, so 124 means "stayed up".
           set +e
-          xvfb-run -a timeout 20 build/src/io.oculusdesktop.installer --test
+          xvfb-run -a timeout 20 build/src/com.oculusdesktop.installer --test
           rc=$?
           [ "$rc" -eq 124 ] || { echo "installer --test exited early with $rc"; exit 1; }
 
