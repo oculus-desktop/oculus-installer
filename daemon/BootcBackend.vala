@@ -589,6 +589,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         if (Regex.match_simple ("^[A-Za-z0-9_.@-]+$", config.lang)) {
             GLib.FileUtils.set_contents (etc + "/locale.conf", "LANG=%s\n".printf (config.lang));
+            label_file (etc + "/locale.conf", "locale_t");
         }
 
         if (Regex.match_simple ("^[a-z0-9_-]+$", config.keyboard_layout)) {
@@ -598,11 +599,22 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             }
 
             GLib.FileUtils.set_contents (etc + "/vconsole.conf", vconsole);
+            label_file (etc + "/vconsole.conf", "etc_t");
         }
 
         if (Regex.match_simple ("^[A-Za-z0-9-]{1,63}$", config.hostname)) {
             GLib.FileUtils.set_contents (etc + "/hostname", config.hostname + "\n");
+            label_file (etc + "/hostname", "hostname_etc_t");
         }
+    }
+
+    /**
+     * The live system runs with SELinux disabled, so files written here carry no label and the enforcing
+     * installed system (hostnamed, localed) could not update them later. Label them explicitly.
+     */
+    private void label_file (string path, string type) {
+        string ignored;
+        run ({ "setfattr", "-n", "security.selinux", "-v", "system_u:object_r:%s:s0".printf (type), path }, null, out ignored);
     }
 
     private string? find_deployment () {
