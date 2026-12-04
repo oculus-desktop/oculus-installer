@@ -575,6 +575,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     }
 
     private void configure_system (InstallConfig config) throws GLib.Error {
+        // bootc finalizes the deployment by leaving the target filesystem read-only
+        string ignored;
+        run ({ "mount", "-o", "remount,rw", SYSROOT }, null, out ignored);
         string? deployment = find_deployment ();
         if (deployment == null) {
             emit_log (LogLevel.WARN, "Could not locate the deployment to configure; first boot settings will be used");
