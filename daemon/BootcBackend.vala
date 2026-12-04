@@ -30,7 +30,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private const string POLKIT_ACTION = "com.oculusdesktop.installer.install";
     private const string SYSROOT = "/mnt/sysroot";
     private const string SCRATCH_DIR = "/run/oculus-installer/scratch";
-    private const uint64 SWAP_MIB = 4096;
+    private const uint64 SWAP_MIB = 6144;
     private string? scratch_part = null;
     private const string ROOT_MAPPER = "oculus-root";
     private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
