@@ -29,6 +29,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
     private const string POLKIT_ACTION = "com.oculusdesktop.installer.install";
     private const string SYSROOT = "/mnt/sysroot";
+    private const string SCRATCH_DIR = "/run/oculus-installer/scratch";
+    private const uint64 SWAP_MIB = 4096;
+    private string? scratch_part = null;
     private const string ROOT_MAPPER = "oculus-root";
     private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
     private const uint64 EFI_MIB = 512;
@@ -338,7 +341,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             "sgdisk",
             "--new=1:0:+%lluM".printf (EFI_MIB), "--typecode=1:EF00", "--change-name=1:EFI System Partition",
             "--new=2:0:+%lluM".printf (BOOT_MIB), "--typecode=2:8300", "--change-name=2:boot",
-            "--new=3:0:0", password != null ? "--typecode=3:8309" : "--typecode=3:8300", "--change-name=3:root",
+            "--new=3:0:-%lluM".printf (SWAP_MIB), password != null ? "--typecode=3:8309" : "--typecode=3:8300", "--change-name=3:root",
+            // Last partition: scratch space while the image is deployed (bootc unpacks layers into /var/tmp and the
+            // live system's RAM is too small for that), turned into swap afterwards (systemd auto-activates it).
+            "--new=4:0:0", "--typecode=4:8200", "--change-name=4:swap",
             disk
         });
 
@@ -353,6 +359,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         run_checked ({ "mkfs.fat", "-F", "32", "-n", "EFI", efi });
         run_checked ({ "mkfs.ext4", "-F", "-L", "boot", boot });
+        scratch_part = partition_path (disk, 4);
+        run_checked ({ "mkfs.ext4", "-F", "-L", "scratch", scratch_part });
+        GLib.DirUtils.create_with_parents (SCRATCH_DIR, 0755);
+        run_checked ({ "mount", scratch_part, SCRATCH_DIR });
         emit_status (Step.PARTITION, 50);
 
         string root_device = root;
@@ -448,6 +458,11 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         GLib.DirUtils.create_with_parents (SYSROOT, 0755);
         string ignored;
         run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
+        if (scratch_part != null) {
+            run ({ "umount", SCRATCH_DIR }, null, out ignored);
+            run ({ "mkswap", "--force", "--label", "swap", scratch_part }, null, out ignored);
+            scratch_part = null;
+        }
 
         run_checked ({ "mount", root, SYSROOT });
 
@@ -510,6 +525,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         podman += "/var/lib/containers:/var/lib/containers";
         podman += "-v";
         podman += SYSROOT + ":/target";
+        if (scratch_part != null) {
+            podman += "-v";
+            podman += SCRATCH_DIR + ":/var/tmp";
+        }
         foreach (unowned string extra in container_mounts) {
             podman += "-v";
             podman += extra;
@@ -615,6 +634,11 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string ignored;
         run ({ "sync" }, null, out ignored);
         run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
+        if (scratch_part != null) {
+            run ({ "umount", SCRATCH_DIR }, null, out ignored);
+            run ({ "mkswap", "--force", "--label", "swap", scratch_part }, null, out ignored);
+            scratch_part = null;
+        }
 
         foreach (unowned string mapper in opened_mappers) {
             run ({ "cryptsetup", "close", mapper }, null, out ignored);
