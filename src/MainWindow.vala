@@ -129,27 +129,50 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         });
 
         try_install_view.custom_step.connect (() => {
-            var check_view = load_check_view ();
-            if (check_view == null) {
-                load_partitioning_view ();
-            } else {
-                check_view.next_step.connect (() => {
+            ensure_network (() => {
+                var check_view = load_check_view ();
+                if (check_view == null) {
                     load_partitioning_view ();
-                });
-            };
+                } else {
+                    check_view.next_step.connect (() => {
+                        load_partitioning_view ();
+                    });
+                };
+            });
         });
 
         try_install_view.next_step.connect (() => {
-            var check_view = load_check_view ();
-            if (check_view == null) {
-                load_disk_view ();
-            } else {
-                check_view.next_step.connect (() => {
+            ensure_network (() => {
+                var check_view = load_check_view ();
+                if (check_view == null) {
                     load_disk_view ();
-                });
-            };
+                } else {
+                    check_view.next_step.connect (() => {
+                        load_disk_view ();
+                    });
+                };
+            });
         });
     }
+
+    /** Oculus Desktop is downloaded while installing, so make sure the device is online first. */
+    private delegate void Continuation ();
+
+    private void ensure_network (owned Continuation continue_install) {
+        if (Installer.App.test_mode || network_ready) {
+            continue_install ();
+            return;
+        }
+
+        var network_view = new NetworkView ();
+        network_view.next_step.connect (() => {
+            network_ready = true;
+            continue_install ();
+        });
+        navigation_view.push (network_view);
+    }
+
+    private bool network_ready = false;
 
     private void load_disk_view () {
         var disk_view = new DiskView ();

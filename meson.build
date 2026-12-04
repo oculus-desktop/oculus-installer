@@ -2,7 +2,7 @@ project(
     'com.oculusdesktop.installer',
     'vala', 'c',
     meson_version : '>= 0.56.0',
-    version: '8.1.3-oculus.10'
+    version: '8.1.3-oculus.11'
 )
 
 add_global_arguments('-DGETTEXT_PACKAGE="' + meson.project_name() + '"', language:'c')
@@ -25,6 +25,7 @@ gio_dep = dependency('gio-2.0')
 granite_dep = dependency('granite-7', version: '>=7.7.0')
 adw_dep = dependency('libadwaita-1', version: '>=1.4.0')
 json_glib_dep = dependency('json-glib-1.0')
+libnm_dep = dependency('libnm')
 xkbregistry_dep = dependency('xkbregistry')
 pwquality_dep = dependency('pwquality')
 pantheon_wayland_dep = dependency('pantheon-wayland-1')
