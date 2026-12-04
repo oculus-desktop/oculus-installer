@@ -363,6 +363,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         run_checked ({ "mkfs.ext4", "-F", "-L", "scratch", scratch_part });
         GLib.DirUtils.create_with_parents (SCRATCH_DIR, 0755);
         run_checked ({ "mount", scratch_part, SCRATCH_DIR });
+        // bootc (through the skopeo proxy it starts in the host mount namespace) unpacks layers into the live
+        // system's /var/tmp, which is RAM backed and far too small; point it at the scratch partition.
+        run_checked ({ "mount", "--bind", SCRATCH_DIR, "/var/tmp" });
         emit_status (Step.PARTITION, 50);
 
         string root_device = root;
@@ -458,11 +461,6 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         GLib.DirUtils.create_with_parents (SYSROOT, 0755);
         string ignored;
         run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
-        if (scratch_part != null) {
-            run ({ "umount", SCRATCH_DIR }, null, out ignored);
-            run ({ "mkswap", "--force", "--label", "swap", scratch_part }, null, out ignored);
-            scratch_part = null;
-        }
 
         run_checked ({ "mount", root, SYSROOT });
 
@@ -525,10 +523,6 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         podman += "/var/lib/containers:/var/lib/containers";
         podman += "-v";
         podman += SYSROOT + ":/target";
-        if (scratch_part != null) {
-            podman += "-v";
-            podman += SCRATCH_DIR + ":/var/tmp";
-        }
         foreach (unowned string extra in container_mounts) {
             podman += "-v";
             podman += extra;
@@ -635,6 +629,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         run ({ "sync" }, null, out ignored);
         run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
         if (scratch_part != null) {
+            run ({ "umount", "/var/tmp" }, null, out ignored);
             run ({ "umount", SCRATCH_DIR }, null, out ignored);
             run ({ "mkswap", "--force", "--label", "swap", scratch_part }, null, out ignored);
             scratch_part = null;
