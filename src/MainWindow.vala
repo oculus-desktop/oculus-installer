@@ -120,7 +120,12 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         navigation_view.push (keyboard_layout_view);
 
         keyboard_layout_view.next_step.connect (() => {
-            navigation_view.push (try_install_view);
+            if (Utils.can_try_desktop ()) {
+                navigation_view.push (try_install_view);
+            } else {
+                // Installer-only medium: there is no desktop to try
+                try_install_view.next_step ();
+            }
         });
 
         try_install_view.custom_step.connect (() => {

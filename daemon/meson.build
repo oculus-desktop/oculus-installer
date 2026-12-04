@@ -14,7 +14,6 @@ daemon_dependencies = [
 
 daemon_config = configuration_data()
 daemon_config.set_quoted('TARGET_IMGREF', get_option('target_imgref'))
-daemon_config.set_quoted('SOURCE_PATH', get_option('source_path'))
 daemon_config_file = configure_file(
     input: 'Config.vala.in',
     output: 'Config.vala',

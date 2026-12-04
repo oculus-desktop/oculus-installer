@@ -30,7 +30,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private const string POLKIT_ACTION = "com.oculusdesktop.installer.install";
     private const string SYSROOT = "/mnt/sysroot";
     private const string SCRATCH_DIR = "/run/oculus-installer/scratch";
-    private const uint64 SWAP_MIB = 6144;
+    // The image is pulled onto this partition while it is deployed (bootc unpacks layers there, and the live
+    // system's RAM is far too small); afterwards it becomes swap.
+    private const uint64 SWAP_MIB = 12288;
+    private const string IMGREF_FILE = "/usr/lib/oculus-installer/imgref";
     private string? scratch_part = null;
     private const string ROOT_MAPPER = "oculus-root";
     private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
@@ -211,9 +214,26 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             throw new GLib.IOError.NOT_SUPPORTED ("Oculus Desktop requires UEFI firmware");
         }
 
-        if (!GLib.FileUtils.test (Config.SOURCE_PATH, GLib.FileTest.EXISTS)) {
-            throw new GLib.IOError.NOT_FOUND ("The offline system image %s is missing", Config.SOURCE_PATH);
+        string ignored;
+        if (run ({ "curl", "--silent", "--output", "/dev/null", "--max-time", "10", "https://ghcr.io/v2/" }, null, out ignored) != 0) {
+            throw new GLib.IOError.HOST_UNREACHABLE ("Oculus Desktop is downloaded while it installs, but there is no internet connection. Connect to a network and try again.");
         }
+    }
+
+    /** The image the installed system tracks: the release stream this installer was built for (see IMGREF_FILE). */
+    private string target_imgref () {
+        try {
+            string contents;
+            GLib.FileUtils.get_contents (IMGREF_FILE, out contents);
+            string imgref = contents.strip ();
+            if (Regex.match_simple ("^[a-z0-9./_-]+(:[A-Za-z0-9._-]+)?(@sha256:[0-9a-f]+)?$", imgref)) {
+                return imgref;
+            }
+        } catch (GLib.Error e) {
+            // No stream file: use the default
+        }
+
+        return Config.TARGET_IMGREF;
     }
 
     private static bool is_safe_device_path (string path) {
@@ -486,11 +506,12 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string root_uuid;
         run_checked ({ "findmnt", "--noheadings", "--output", "UUID", "--target", SYSROOT }, null, out root_uuid);
 
+        string imgref = target_imgref ();
         string[] bootc_args = {
             "bootc", "install", "to-filesystem",
-            "--source-imgref", "containers-storage:" + Config.TARGET_IMGREF,
-            "--target-imgref", Config.TARGET_IMGREF,
-            // Installation is offline; the installed system fetches updates from the registry on its own.
+            "--source-imgref", "containers-storage:" + imgref,
+            "--target-imgref", imgref,
+            // The image was just pulled; nothing to re-check against the registry
             "--skip-fetch-check",
             "--karg", "rhgb", "--karg", "quiet",
             "--root-mount-spec", "UUID=" + root_uuid.strip ()
@@ -510,8 +531,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         bootc_args += "/target";
 
-        string[] podman = prepare_container_storage ();
-        podman += "run";
+        pull_image (imgref);
+
+        string[] podman = { "podman", "run" };
         podman += "--rm";
         podman += "--privileged";
         podman += "--pid=host";
@@ -523,18 +545,14 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         podman += "/var/lib/containers:/var/lib/containers";
         podman += "-v";
         podman += SYSROOT + ":/target";
-        foreach (unowned string extra in container_mounts) {
-            podman += "-v";
-            podman += extra;
-        }
 
-        podman += Config.TARGET_IMGREF;
+        podman += imgref;
         foreach (unowned string arg in bootc_args) {
             podman += arg;
         }
 
-        emit_log (LogLevel.INFO, "Deploying %s".printf (Config.TARGET_IMGREF));
-        stream (podman, Step.EXTRACT);
+        emit_log (LogLevel.INFO, "Deploying %s".printf (imgref));
+        stream (podman, Step.EXTRACT, 45, 100);
 
         emit_status (Step.CONFIGURE, 0);
         configure_system (config);
@@ -545,34 +563,23 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         emit_status (Step.BOOTLOADER, 90);
     }
 
-    private string[] container_mounts = {};
-
-    /**
-     * Makes the offline image visible to podman: either as a read-only additional image store (a
-     * directory) or by loading an oci-archive (a file) into the live system's image storage.
-     */
-    private string[] prepare_container_storage () throws GLib.Error {
-        container_mounts = {};
-
-        if (GLib.FileUtils.test (Config.SOURCE_PATH, GLib.FileTest.IS_DIR)) {
-            GLib.DirUtils.create_with_parents ("/run/oculus-installer", 0755);
-            string conf = "[storage]\ndriver = \"overlay\"\ngraphroot = \"/var/lib/containers/storage\"\n"
-                + "runroot = \"/run/containers/storage\"\n\n[storage.options]\n"
-                + "additionalimagestores = [\"%s\"]\n".printf (Config.SOURCE_PATH);
-            GLib.FileUtils.set_contents ("/run/oculus-installer/storage.conf", conf);
-
-            // bootc reads the image from containers-storage inside the container, so it needs the same view
-            // bootc opens containers-storage with /usr/lib/containers/storage as its read-only image store
-            container_mounts += "%s:/usr/lib/containers/storage:ro".printf (Config.SOURCE_PATH);
-
-            GLib.Environment.set_variable ("CONTAINERS_STORAGE_CONF", "/run/oculus-installer/storage.conf", true);
-        } else {
-            emit_log (LogLevel.INFO, "Loading the offline image archive");
-            stream ({ "podman", "load", "--input", Config.SOURCE_PATH }, Step.EXTRACT);
+    /** Downloads the image into the container storage on the scratch partition. */
+    private void pull_image (string imgref) throws GLib.Error {
+        if (scratch_part == null) {
+            throw new GLib.IOError.FAILED ("No scratch space for the download");
         }
 
-        return { "podman" };
+        string storage = SCRATCH_DIR + "/containers";
+        GLib.DirUtils.create_with_parents (storage, 0755);
+        GLib.DirUtils.create_with_parents ("/var/lib/containers", 0755);
+        run_checked ({ "mount", "--bind", storage, "/var/lib/containers" });
+        containers_mounted = true;
+
+        emit_log (LogLevel.INFO, "Downloading %s".printf (imgref));
+        stream ({ "podman", "pull", imgref }, Step.EXTRACT, 0, 45);
     }
+
+    private bool containers_mounted = false;
 
     private void configure_system (InstallConfig config) throws GLib.Error {
         // bootc finalizes the deployment by leaving the target filesystem read-only
@@ -643,6 +650,11 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string ignored;
         run ({ "sync" }, null, out ignored);
         run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
+        if (containers_mounted) {
+            run ({ "umount", "/var/lib/containers" }, null, out ignored);
+            containers_mounted = false;
+        }
+
         if (scratch_part != null) {
             run ({ "umount", "/var/tmp" }, null, out ignored);
             run ({ "umount", SCRATCH_DIR }, null, out ignored);
@@ -700,7 +712,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
     }
 
-    private void stream (string[] argv, Step step) throws GLib.Error {
+    private void stream (string[] argv, Step step, int low = 0, int high = 100) throws GLib.Error {
         var process = new GLib.Subprocess.newv (argv, GLib.SubprocessFlags.STDOUT_PIPE | GLib.SubprocessFlags.STDERR_MERGE);
         var reader = new GLib.DataInputStream (process.get_stdout_pipe ());
 
@@ -725,7 +737,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
                 percent = int.min (90, percent + 1);
             }
 
-            emit_status (step, percent);
+            emit_status (step, low + percent * (high - low) / 100);
         }
 
         process.wait ();
@@ -733,6 +745,6 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             throw new GLib.IOError.FAILED ("%s exited with status %d".printf (argv[0], process.get_exit_status ()));
         }
 
-        emit_status (step, 100);
+        emit_status (step, high);
     }
 }

@@ -69,6 +69,11 @@ namespace Utils {
         }
     }
 
+    /** The "Try" option needs a desktop session on the medium; installer-only media do not have one. */
+    public static bool can_try_desktop () {
+        return GLib.FileUtils.test ("/usr/share/wayland-sessions/pantheon-wayland.desktop", GLib.FileTest.EXISTS);
+    }
+
     private static void demo_mode () {
         if (Installer.App.test_mode) {
             critical (_("Test mode switch user"));
