@@ -8,12 +8,14 @@
 public class Installer.App : Gtk.Application {
     public const OptionEntry[] INSTALLER_OPTIONS = {
         { "test", 't', 0, OptionArg.NONE, out test_mode, "Non-destructive test mode", null},
+        { "no-splash", 0, 0, OptionArg.NONE, out no_splash, "Skip the startup animation", null},
         { "self-test", 0, 0, OptionArg.NONE, out self_test, "Run the headless backend self test and exit", null},
         { null }
     };
 
     public static bool test_mode;
     public static bool self_test;
+    public static bool no_splash;
 
     public App () {
         Object (
@@ -77,18 +79,59 @@ public class Installer.App : Gtk.Application {
     }
 
     public override void activate () {
-        var window = new MainWindow () {
+        if (get_active_window () != null) {
+            get_active_window ().present ();
+            return;
+        }
+
+        if (test_mode || no_splash) {
+            show_main_window ();
+            return;
+        }
+
+        var splash = new Splash.SplashWindow ();
+        add_window (splash);
+        splash.present ();
+
+        // Build the installer behind the splash so it is ready when the animation ends
+        MainWindow? main_window = null;
+        Timeout.add (100, () => {
+            main_window = create_main_window ();
+            return Source.REMOVE;
+        });
+
+        splash.finished.connect (() => {
+            if (main_window == null) {
+                main_window = create_main_window ();
+            }
+
+            main_window.present ();
+            add_window (main_window);
+            inhibit_installation (main_window);
+            splash.fade_out_and_close ();
+        });
+    }
+
+    private MainWindow create_main_window () {
+        return new MainWindow () {
             deletable = false,
             default_height = 600,
             default_width = 850,
             icon_name = application_id,
             title = _("Install %s").printf (Utils.get_pretty_name ())
         };
+    }
+
+    private void show_main_window () {
+        var window = create_main_window ();
         window.present ();
         add_window (window);
+        inhibit_installation (window);
+    }
 
+    private void inhibit_installation (Gtk.Window window) {
         inhibit (
-            get_active_window (),
+            window,
             Gtk.ApplicationInhibitFlags.IDLE | Gtk.ApplicationInhibitFlags.SUSPEND,
             _("operating system is being installed")
         );

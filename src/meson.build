@@ -10,6 +10,11 @@ vala_files = [
     'Objects/KeyboardLayout.vala',
     'Objects/KeyboardVariant.vala',
     'Objects/Mount.vala',
+    'Splash/RibbonGeometry.vala',
+    'Splash/SplashArea.vala',
+    'Splash/SplashPainter.vala',
+    'Splash/SplashTimeline.vala',
+    'Splash/SplashWindow.vala',
     'Views/AbstractInstallerView.vala',
     'Views/CheckView.vala',
     'Views/DiskView.vala',
@@ -53,6 +58,9 @@ config_file = configure_file(
 )
 
 gui_dependencies = [
+    cairo_dep,
+    pangocairo_dep,
+    m_dep,
     gee_dep,
     glib_dep,
     gobject_dep,

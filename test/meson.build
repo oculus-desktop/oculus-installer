@@ -18,3 +18,30 @@ lsblk_parser_test = executable(
 )
 
 test('Lsblk parser test', lsblk_parser_test)
+
+splash_sources = files(
+    meson.project_source_root() / 'src' / 'Splash' / 'RibbonGeometry.vala',
+    meson.project_source_root() / 'src' / 'Splash' / 'SplashTimeline.vala',
+)
+splash_painter = files(meson.project_source_root() / 'src' / 'Splash' / 'SplashPainter.vala')
+
+splash_geometry_test = executable(
+    'SplashGeometryTest',
+    'SplashGeometryTest.vala',
+    splash_sources,
+    dependencies: [glib_dep, gobject_dep, m_dep],
+    install: false
+)
+
+test('Splash geometry test', splash_geometry_test)
+
+splash_render = executable(
+    'SplashRender',
+    'SplashRender.vala',
+    splash_sources,
+    splash_painter,
+    dependencies: [glib_dep, gobject_dep, cairo_dep, pangocairo_dep, m_dep],
+    install: false
+)
+
+test('Splash render test', splash_render)

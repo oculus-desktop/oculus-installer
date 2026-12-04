@@ -2,7 +2,7 @@ project(
     'com.oculusdesktop.installer',
     'vala', 'c',
     meson_version : '>= 0.56.0',
-    version: '8.1.3-oculus.7'
+    version: '8.1.3-oculus.8'
 )
 
 add_global_arguments('-DGETTEXT_PACKAGE="' + meson.project_name() + '"', language:'c')
@@ -17,6 +17,9 @@ gobject_dep = dependency('gobject-2.0')
 gtk_dep = dependency('gtk4', version: '>=4.14') # Gtk.Accessible.announce
 gtk_wayland_dep = dependency('gtk4-wayland')
 gtk_x11_dep = dependency('gtk4-x11')
+cairo_dep = dependency('cairo')
+pangocairo_dep = dependency('pangocairo')
+m_dep = meson.get_compiler('c').find_library('m', required: false)
 gee_dep = dependency('gee-0.8')
 gio_dep = dependency('gio-2.0')
 granite_dep = dependency('granite-7', version: '>=7.7.0')
