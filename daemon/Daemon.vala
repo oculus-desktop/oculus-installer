@@ -1,5 +1,6 @@
 /*
  * Copyright 2021-2026 elementary, Inc. (https://elementary.io)
+ * Copyright 2026 Oculus Desktop Project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -12,9 +13,7 @@ private static GLib.MainLoop loop;
 
 private void on_bus_acquired (GLib.DBusConnection connection, string name) {
     try {
-#if DISTINST_BACKEND
-        connection.register_object ("/io/elementary/InstallerDaemon", new InstallerDaemon.DistinstBackend ());
-#endif
+        connection.register_object ("/io/oculusdesktop/InstallerDaemon", new InstallerDaemon.BootcBackend ());
     } catch (GLib.Error e) {
         critical ("Unable to register the object: %s", e.message);
     }
@@ -25,7 +24,7 @@ public static int main (string[] args) {
 
     var owner_id = GLib.Bus.own_name (
         GLib.BusType.SYSTEM,
-        "io.elementary.InstallerDaemon",
+        "io.oculusdesktop.InstallerDaemon",
         GLib.BusNameOwnerFlags.NONE,
         on_bus_acquired,
         () => { },

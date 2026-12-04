@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Installer
-Comment=This session provides elementary experience
+Comment=This session provides the Oculus Desktop installer experience
 Exec=gnome-session --session=installer
 DesktopNames=Installer
 Type=Application

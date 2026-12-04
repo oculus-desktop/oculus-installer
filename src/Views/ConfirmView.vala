@@ -15,57 +15,48 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
- public class DriversView : AbstractInstallerView {
+public class Installer.ConfirmView : AbstractInstallerView {
     construct {
-        var image = new Gtk.Image.from_icon_name ("application-x-firmware") {
+        var image = new Gtk.Image.from_icon_name ("dialog-warning") {
             pixel_size = 128
         };
 
-        title = _("Additional Drivers");
+        title = _("Ready to Install");
 
         var title_label = new Gtk.Label (title);
 
-        var description_label = new Gtk.Label (_("Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may not function properly without additional drivers. Most devices do not require additional drivers.")) {
+        var description_label = new Gtk.Label (_("%s will be installed and set up the first time you start your device.").printf (Utils.get_pretty_name ())) {
             wrap = true,
             xalign = 0
         };
         description_label.add_css_class (Granite.STYLE_CLASS_H3_LABEL);
 
-        var warning_row = new DescriptionRow (
-            _("Proprietary drivers contain private code that can't be reviewed. Security and other updates are dependent on the driver vendor."),
-            "security-low-symbolic",
+        var erase_row = new DescriptionRow (
+            _("The selected drive will be erased. Back up anything you want to keep before continuing."),
+            "dialog-warning-symbolic",
             "yellow"
         );
 
-        var internet_row = new DescriptionRow (
-            _("An Internet connection is required to install NVIDIA® graphics drivers."),
+        var updates_row = new DescriptionRow (
+            _("The installation works offline. Once installed, system updates are downloaded from the Oculus Desktop image registry."),
             "network-wireless-symbolic",
             "blue"
         );
 
-        var install_later_row = new DescriptionRow (
-            _("Proprietary drivers can be installed later through System Settings → System, but an Internet connection will be required for all drivers."),
-            "io.elementary.settings-symbolic",
+        var account_row = new DescriptionRow (
+            _("You will create your user account the first time you start the installed system."),
+            "avatar-default-symbolic",
             "slate"
         );
-
-        var checkbutton_label = new Gtk.Label (_("Include third-party proprietary drivers when installing. I agree to their respective licenses and terms of use.")) {
-            wrap = true
-        };
-
-        var drivers_check = new Gtk.CheckButton () {
-            child = checkbutton_label
-        };
 
         var message_box = new Gtk.Box (VERTICAL, 32) {
             valign = CENTER,
             vexpand = true
         };
         message_box.append (description_label);
-        message_box.append (warning_row);
-        message_box.append (internet_row);
-        message_box.append (install_later_row);
-        message_box.append (drivers_check);
+        message_box.append (erase_row);
+        message_box.append (updates_row);
+        message_box.append (account_row);
 
         title_area.append (image);
         title_area.append (title_label);
@@ -82,10 +73,5 @@
 
         action_box_end.append (back_button);
         action_box_end.append (next_button);
-
-        drivers_check.toggled.connect (() => {
-            unowned var configuration = Configuration.get_default ();
-            configuration.install_drivers = drivers_check.active;
-        });
     }
 }

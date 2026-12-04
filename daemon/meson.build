@@ -1,5 +1,6 @@
 vala_files = [
     'Daemon.vala',
+    'BootcBackend.vala',
     common_files
 ]
 
@@ -8,28 +9,27 @@ daemon_dependencies = [
     glib_dep,
     gio_dep,
     gobject_dep,
+    json_glib_dep,
 ]
 
-args = ''
-
-if installer_backend == 'distinst'
-    vala_files += ['DistinstBackend.vala']
-    daemon_dependencies += [distinst_dep]
-    args += '--define=DISTINST_BACKEND'
-else
-    error('No supported installer backend provided')
-endif
+daemon_config = configuration_data()
+daemon_config.set_quoted('TARGET_IMGREF', get_option('target_imgref'))
+daemon_config.set_quoted('SOURCE_PATH', get_option('source_path'))
+daemon_config_file = configure_file(
+    input: 'Config.vala.in',
+    output: 'Config.vala',
+    configuration: daemon_config
+)
 
 systemdunitdir = systemd_dep.get_pkgconfig_variable('systemdsystemunitdir')
 
 install_data(
-    'io.elementary.InstallerDaemon.service',
+    'io.oculusdesktop.InstallerDaemon.service',
     install_dir: systemdunitdir
 )
 
-install_data('io.elementary.InstallerDaemon.conf', install_dir : get_option('datadir') / 'dbus-1' / 'system.d')
+install_data('io.oculusdesktop.InstallerDaemon.conf', install_dir : get_option('datadir') / 'dbus-1' / 'system.d')
 
-executable(meson.project_name() + '-daemon', vala_files,
+executable(meson.project_name() + '-daemon', vala_files, daemon_config_file,
            dependencies : daemon_dependencies,
-           vala_args : args,
            install: true)

@@ -1,47 +1,39 @@
-# Installer
-[![Translation status](https://l10n.elementary.io/widgets/installer/-/svg-badge.svg)](https://l10n.elementary.io/projects/installer/?utm_source=widget)
+# Oculus Installer
 
-![Screenshot](data/screenshot-progress.png?raw=true)
+Installer for [Oculus Desktop](https://oculusdesktop.com/), a downstream fork of
+[elementary/installer](https://github.com/elementary/installer) (`main`). The `distinst` backend was replaced
+with a Fedora `bootc` backend: the wizard partitions the target disk (optionally LUKS2 encrypted) and runs
+`bootc install to-filesystem` from the offline image embedded in the Live ISO. The installed system tracks
+`ghcr.io/oculus-desktop/os-image:latest`; users are created on first boot by `oculus-initial-setup`.
 
-An installer for open-source operating systems. See the [wiki](https://github.com/elementary/installer/wiki) for goals, design spec, user flow, and details about each step.
+Changes are kept downstream; elementary does not accept AI-assisted patches.
 
-## Building, Testing, and Installation
+## Layout of an installed disk
 
-You'll need the following dependencies:
+| Partition | Size | Filesystem | Mount |
+|---|---|---|---|
+| EFI System Partition | 512 MiB | FAT32 | `/mnt/sysroot/boot/efi` |
+| `/boot` | 1 GiB | ext4 | `/mnt/sysroot/boot` |
+| root | rest | btrfs, optionally inside LUKS2 | `/mnt/sysroot` |
 
- - meson
- - desktop-file-utils
- - gettext
- - gparted
- - libgnomekbd-dev
- - libgranite-7-dev >=7.7.0
- - libgtk-4-dev >=4.14
- - libgee-0.8-dev
- - libadwaita-1-dev >=1.4.0
- - libjson-glib-dev
- - libpantheon-wayland-1-dev
- - libpwquality-dev
- - libsystemd-dev
- - libxkbregistry-dev
- - [distinst](https://github.com/pop-os/distinst/)
- - valac
+## Building and testing (Fedora 45)
 
-Run `meson build` to configure the build environment. Change to the build directory and run `ninja test` to build and run automated tests.
+    dnf install meson ninja-build vala gettext desktop-file-utils gtk4-devel libgee-devel granite-7-devel \
+        libadwaita-devel json-glib-devel libxkbcommon-devel libpwquality-devel pantheon-wayland-devel \
+        systemd-devel libX11-devel iso-codes-devel
+    meson setup build --prefix=/usr
+    ninja -C build test
 
-    meson build --prefix=/usr
-    cd build
-    ninja test
+`granite-7` and `pantheon-wayland` come from the Oculus `pantheon-repo`.
 
-To install, use `ninja install`, then execute with `io.elementary.installer`. Note that listing drives and actually installing requires root.
+    build/src/io.oculusdesktop.installer --self-test   # headless backend self test
+    build/src/io.oculusdesktop.installer --test        # non-destructive GUI mode
 
-    sudo ninja install
-    io.elementary.installer
+Listing drives and installing needs the `io.oculusdesktop.installer-daemon` D-Bus service (root, Live ISO only)
+and the polkit action `io.oculusdesktop.installer.install`.
 
-You can also use `--test` mode for development to disable destructive behaviors like installing, restarting, and shutting down:
+## Offline image
 
-    io.elementary.installer --test
-
-For debug messages, set the `G_MESSAGES_DEBUG` environment variable, e.g. to `all`:
-
-    G_MESSAGES_DEBUG=all io.elementary.installer
-
+The backend looks for the system image at `/run/install/oculus-os-image` (meson option `source_path`):
+a directory is used as a read-only additional containers-storage image store, a file is loaded as an
+`oci-archive`. The image reference and update target is set by `target_imgref`.

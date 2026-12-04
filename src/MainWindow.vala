@@ -175,7 +175,7 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
 
     private void load_encrypt_view () {
         var encrypt_view = new EncryptView ();
-        encrypt_view.next_step.connect (load_drivers_view);
+        encrypt_view.next_step.connect (load_confirm_view);
 
         navigation_view.push (encrypt_view);
     }
@@ -188,15 +188,15 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
             unowned Configuration config = Configuration.get_default ();
             config.luks = (owned) partitioning_view.luks;
             config.mounts = (owned) partitioning_view.mounts;
-            load_drivers_view ();
+            load_confirm_view ();
         });
     }
 
-    private void load_drivers_view () {
-        var drivers_view = new DriversView ();
-        drivers_view.next_step.connect (() => load_progress_view ());
+    private void load_confirm_view () {
+        var confirm_view = new ConfirmView ();
+        confirm_view.next_step.connect (() => load_progress_view ());
 
-        navigation_view.push (drivers_view);
+        navigation_view.push (confirm_view);
     }
 
     private void load_progress_view () {

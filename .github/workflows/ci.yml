@@ -2,43 +2,77 @@ name: CI
 
 on:
   pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        version: [stable, unstable, development-target]
+    runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/elementary/docker:${{ matrix.version }}
-
+      image: quay.io/fedora/fedora:45
+      options: --privileged
     steps:
-    - uses: actions/checkout@v7
-    - name: Install Dependencies
-      run: |
-        apt update
-        apt install -y desktop-file-utils gettext libadwaita-1-dev libdistinst-dev libgee-0.8-dev libgranite-7-dev libgtk-4-dev libxkbregistry-dev libjson-glib-dev libpantheon-wayland-1-dev systemd-dev libpwquality-dev meson valac
-    - name: Build and Test
-      env:
-        DESTDIR: out
-      run: |
-        meson setup build
-        ninja -C build install
-        ninja -C build test
+      - uses: actions/checkout@v4
 
-  lint:
-    runs-on: ubuntu-latest
+      - name: Install Pantheon repo (granite-7, pantheon-wayland)
+        run: |
+          dnf -y install podman skopeo dnf-plugins-core
+          # The Oculus pantheon-repo image carries a dnf repo at /repo
+          skopeo copy docker://ghcr.io/oculus-desktop/pantheon-repo:latest dir:/tmp/pantheon-repo
+          mkdir -p /localrepo
+          for layer in /tmp/pantheon-repo/*; do
+            tar -xf "$layer" -C /localrepo 2>/dev/null || true
+          done
+          printf '[oculus-pantheon]\nname=Oculus Pantheon\nbaseurl=file:///localrepo/repo\nenabled=1\ngpgcheck=0\n' > /etc/yum.repos.d/oculus-pantheon.repo
 
-    container:
-      image: valalang/lint
+      - name: Install build dependencies
+        run: |
+          dnf -y install meson ninja-build vala gcc gettext desktop-file-utils libappstream-glib \
+            pkgconfig'(gtk4)' pkgconfig'(gtk4-wayland)' pkgconfig'(gtk4-x11)' pkgconfig'(gee-0.8)' \
+            pkgconfig'(granite-7)' pkgconfig'(libadwaita-1)' pkgconfig'(json-glib-1.0)' \
+            pkgconfig'(xkbregistry)' pkgconfig'(pwquality)' pkgconfig'(pantheon-wayland-1)' \
+            pkgconfig'(systemd)' pkgconfig'(x11)' iso-codes-devel xorg-x11-server-Xvfb \
+            gnome-settings-daemon gsettings-desktop-schemas
 
+      - name: Configure
+        run: meson setup build --prefix=/usr
+
+      - name: Build and test
+        run: ninja -C build test
+
+      - name: Install to a staging root
+        run: DESTDIR="$PWD/out" ninja -C build install
+
+      - name: Headless backend self test
+        run: build/src/io.oculusdesktop.installer --self-test
+
+      - name: Smoke test in --test mode
+        run: |
+          # The wizard must start under a virtual display; it runs until killed, so 124 means "stayed up".
+          set +e
+          xvfb-run -a timeout 20 build/src/io.oculusdesktop.installer --test
+          rc=$?
+          [ "$rc" -eq 124 ] || { echo "installer --test exited early with $rc"; exit 1; }
+
+  dispatch:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v7
-    - name: Lint
-      run: io.elementary.vala-lint -d .
+      - name: Create dispatch token
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.OCULUS_APP_ID }}
+          private-key: ${{ secrets.OCULUS_APP_PRIVATE_KEY }}
+          owner: oculus-desktop
+          repositories: packages
+
+      - name: Notify packages
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          gh api repos/oculus-desktop/packages/dispatches \
+            -f event_type=upstream-fork-updated \
+            -F 'client_payload[repo]=oculus-installer'

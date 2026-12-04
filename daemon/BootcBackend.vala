@@ -1,0 +1,703 @@
+/*
+ * Copyright 2021 elementary, Inc.
+ * Copyright 2026 Oculus Desktop Project
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/**
+ * Installer backend for Oculus Desktop. It partitions (and optionally LUKS2-encrypts) the target
+ * disk, mounts it at /mnt/sysroot and deploys the offline os-image from the Live ISO with
+ * `bootc install to-filesystem`, leaving the installed system tracking the registry image.
+ */
+[DBus (name = "io.oculusdesktop.InstallerDaemon")]
+public class InstallerDaemon.BootcBackend : GLib.Object {
+    public signal void on_log_message (InstallerDaemon.LogLevel level, string message);
+    public signal void on_status (InstallerDaemon.Status status);
+    public signal void on_error (InstallerDaemon.Error error);
+
+    private const string POLKIT_ACTION = "io.oculusdesktop.installer.install";
+    private const string SYSROOT = "/mnt/sysroot";
+    private const string ROOT_MAPPER = "oculus-root";
+    private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
+    private const uint64 EFI_MIB = 512;
+    private const uint64 BOOT_MIB = 1024;
+
+    private bool installing = false;
+    private string[] opened_mappers = {};
+
+    // ------------------------------------------------------------------ D-Bus API
+
+    public InstallerDaemon.PartitionTable bootloader_detect () throws GLib.Error {
+        if (GLib.FileUtils.test ("/sys/firmware/efi", GLib.FileTest.IS_DIR)) {
+            return InstallerDaemon.PartitionTable.GPT;
+        }
+
+        return InstallerDaemon.PartitionTable.MSDOS;
+    }
+
+    public uint64 get_minimum_disk_size () throws GLib.Error {
+        return 20 * Application.ONE_GB;
+    }
+
+    public DiskInfo get_disks (bool get_partitions = false) throws GLib.Error {
+        string output;
+        run_checked ({ "lsblk", "--json", "--bytes", "--tree", "--output", Lsblk.COLUMNS }, null, out output);
+        return Lsblk.parse (output, get_partitions);
+    }
+
+    public int decrypt_partition (string path, string pv, string password, GLib.BusName sender) throws GLib.Error {
+        check_authorized (sender);
+
+        if (!is_safe_device_path (path) || !is_safe_name (pv)) {
+            return 6;
+        }
+
+        if (password == "") {
+            return 3;
+        }
+
+        if (!GLib.FileUtils.test (path, GLib.FileTest.EXISTS)) {
+            return 6;
+        }
+
+        string output;
+        int status = run ({ "cryptsetup", "open", "--type", "luks", "--key-file=-", path, pv }, password, out output);
+        if (status != 0) {
+            debug ("cryptsetup open failed: %s", output);
+            return 4;
+        }
+
+        opened_mappers += pv;
+        return 0;
+    }
+
+    public Disk get_logical_device (string pv) throws GLib.Error {
+        if (!is_safe_name (pv)) {
+            throw new GLib.IOError.INVALID_ARGUMENT ("Invalid device name");
+        }
+
+        string output;
+        run_checked ({ "lsblk", "--json", "--bytes", "--output", Lsblk.COLUMNS, "/dev/mapper/" + pv }, null, out output);
+
+        var parser = new Json.Parser ();
+        parser.load_from_data (output);
+        var devices = parser.get_root ().get_object ().get_array_member ("blockdevices");
+        if (devices.get_length () == 0) {
+            throw new GLib.IOError.NOT_FOUND ("Couldn't find a decrypted device with that name");
+        }
+
+        // The decrypted LUKS container holds the filesystem directly: present it as a one partition device.
+        var device = devices.get_object_element (0);
+        uint64 sector_size = device.has_member ("log-sec") ? (uint64) device.get_int_member ("log-sec") : 512;
+        uint64 size = (uint64) device.get_int_member ("size");
+        string fstype = device.has_member ("fstype") && !device.get_null_member ("fstype") ?
+            device.get_string_member ("fstype") : "";
+
+        Partition[] partitions = {
+            Partition () {
+                device_path = "/dev/mapper/" + pv,
+                filesystem = Lsblk.to_filesystem (fstype),
+                start_sector = 0,
+                end_sector = size / sector_size - 1,
+                sectors_used = PartitionUsage (),
+                current_lvm_volume_group = pv
+            }
+        };
+
+        return Disk () {
+            name = pv,
+            device_path = "/dev/mapper/" + pv,
+            sectors = size / sector_size,
+            sector_size = sector_size,
+            partitions = partitions
+        };
+    }
+
+    public void install_with_default_disk_layout (InstallConfig config, string disk, bool encrypt, string encryption_password, GLib.BusName sender) throws GLib.Error {
+        check_authorized (sender);
+        check_can_install ();
+        validate_disk (disk);
+
+        if (encrypt && encryption_password == "") {
+            throw new GLib.IOError.INVALID_ARGUMENT ("An encryption password is required");
+        }
+
+        start_install (() => {
+            LuksSpec[] luks = {};
+            prepare_default_layout (disk, encrypt ? encryption_password : null, out luks);
+            deploy (config, luks);
+        });
+    }
+
+    public void install_with_custom_disk_layout (InstallConfig config, Mount[] disk_config, LuksCredentials[] credentials, GLib.BusName sender) throws GLib.Error {
+        check_authorized (sender);
+        check_can_install ();
+        validate_custom_layout (disk_config);
+
+        start_install (() => {
+            LuksSpec[] luks = {};
+            prepare_custom_layout (disk_config, credentials, out luks);
+            deploy (config, luks);
+        });
+    }
+
+    public void set_demo_mode_locale (string locale) throws GLib.Error {
+        if (!Regex.match_simple ("^[A-Za-z0-9_.@-]+$", locale)) {
+            throw new GLib.IOError.INVALID_ARGUMENT ("Invalid locale");
+        }
+
+        GLib.FileUtils.set_contents ("/etc/locale.conf", "LANG=%s\n".printf (locale));
+    }
+
+    public void trigger_demo_mode () throws GLib.Error {
+        GLib.DirUtils.create_with_parents (GLib.Path.get_dirname (DEMO_MODE_FILE), 0755);
+        GLib.FileUtils.set_contents (DEMO_MODE_FILE, "1\n");
+    }
+
+    // ------------------------------------------------------------------ validation
+
+    private struct LuksSpec {
+        string uuid;
+        string name;
+    }
+
+    private delegate void InstallFunc () throws GLib.Error;
+
+    /**
+     * Asks polkit whether the caller may install. The Live ISO ships a rule granting this to the live
+     * user; everywhere else the action requires administrator authentication, so the backend can not be
+     * driven by an arbitrary local user.
+     */
+    private void check_authorized (string sender) throws GLib.Error {
+        var bus = GLib.Bus.get_sync (GLib.BusType.SYSTEM);
+
+        var subject_details = new GLib.VariantBuilder (new GLib.VariantType ("a{sv}"));
+        subject_details.add ("{sv}", "name", new GLib.Variant.string (sender));
+        var details = new GLib.VariantBuilder (new GLib.VariantType ("a{ss}"));
+
+        var parameters = new GLib.Variant ("((sa{sv})sa{ss}us)", "system-bus-name", subject_details, POLKIT_ACTION, details, 0u, "");
+        var reply = bus.call_sync (
+            "org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
+            "org.freedesktop.PolicyKit1.Authority", "CheckAuthorization",
+            parameters, new GLib.VariantType ("((bba{ss}))"), GLib.DBusCallFlags.NONE, -1
+        );
+
+        if (!reply.get_child_value (0).get_child_value (0).get_boolean ()) {
+            throw new GLib.IOError.PERMISSION_DENIED ("Not authorized to install Oculus Desktop");
+        }
+    }
+
+    private void check_can_install () throws GLib.Error {
+        if (installing) {
+            throw new GLib.IOError.BUSY ("An installation is already running");
+        }
+
+        if (bootloader_detect () != InstallerDaemon.PartitionTable.GPT) {
+            throw new GLib.IOError.NOT_SUPPORTED ("Oculus Desktop requires UEFI firmware");
+        }
+
+        if (!GLib.FileUtils.test (Config.SOURCE_PATH, GLib.FileTest.EXISTS)) {
+            throw new GLib.IOError.NOT_FOUND ("The offline system image %s is missing", Config.SOURCE_PATH);
+        }
+    }
+
+    private static bool is_safe_device_path (string path) {
+        return Regex.match_simple ("^/dev/[A-Za-z0-9/_.-]+$", path) && !path.contains ("..");
+    }
+
+    private static bool is_safe_name (string name) {
+        return Regex.match_simple ("^[A-Za-z0-9_.-]{1,32}$", name);
+    }
+
+    private void validate_disk (string disk) throws GLib.Error {
+        if (!is_safe_device_path (disk)) {
+            throw new GLib.IOError.INVALID_ARGUMENT ("Invalid disk path");
+        }
+
+        foreach (unowned Disk candidate in get_disks (false).physical_disks) {
+            if (candidate.device_path == disk) {
+                return;
+            }
+        }
+
+        throw new GLib.IOError.INVALID_ARGUMENT ("%s is not a disk that can be installed to", disk);
+    }
+
+    private void validate_custom_layout (Mount[] mounts) throws GLib.Error {
+        bool has_root = false;
+        bool has_efi = false;
+        bool has_boot = false;
+        bool root_on_luks = false;
+
+        foreach (unowned Mount m in mounts) {
+            if (!is_safe_device_path (m.partition_path)) {
+                throw new GLib.IOError.INVALID_ARGUMENT ("Invalid partition path");
+            }
+
+            switch (m.mount_point) {
+                case "/":
+                    has_root = true;
+                    root_on_luks = m.partition_path.has_prefix ("/dev/mapper/");
+                    if (m.filesystem != FileSystem.BTRFS && m.filesystem != FileSystem.XFS && m.filesystem != FileSystem.EXT4) {
+                        throw new GLib.IOError.INVALID_ARGUMENT ("The root partition must be btrfs, xfs or ext4");
+                    }
+
+                    break;
+                case "/boot":
+                    has_boot = true;
+                    break;
+                case "/boot/efi":
+                    has_efi = true;
+                    if (m.filesystem != FileSystem.FAT32 && m.filesystem != FileSystem.FAT16) {
+                        throw new GLib.IOError.INVALID_ARGUMENT ("The EFI System Partition must be FAT32");
+                    }
+
+                    break;
+                default:
+                    if (m.filesystem == FileSystem.SWAP) {
+                        // Swap is not part of the image layout; ignored.
+                        break;
+                    }
+
+                    throw new GLib.IOError.INVALID_ARGUMENT (
+                        "Unsupported mount point %s: only /, /boot and /boot/efi are supported", m.mount_point
+                    );
+            }
+        }
+
+        if (!has_root || !has_efi) {
+            throw new GLib.IOError.INVALID_ARGUMENT ("A root partition and an EFI System Partition are required");
+        }
+
+        if (root_on_luks && !has_boot) {
+            throw new GLib.IOError.INVALID_ARGUMENT ("An encrypted root requires an unencrypted /boot partition");
+        }
+    }
+
+    // ------------------------------------------------------------------ install orchestration
+
+    private void start_install (owned InstallFunc func) {
+        installing = true;
+
+        new Thread<void*> ("oculus-install", () => {
+            Step step = Step.PARTITION;
+            try {
+                func ();
+                emit_status (Step.BOOTLOADER, 100);
+            } catch (GLib.Error e) {
+                emit_log (LogLevel.ERROR, e.message);
+                cleanup ();
+                Idle.add (() => {
+                    installing = false;
+                    on_error (InstallerDaemon.Error () { step = step, err = 1 });
+                    return GLib.Source.REMOVE;
+                });
+                return null;
+            }
+
+            Idle.add (() => {
+                installing = false;
+                return GLib.Source.REMOVE;
+            });
+            return null;
+        });
+    }
+
+    private void prepare_default_layout (string disk, string? password, out LuksSpec[] luks) throws GLib.Error {
+        LuksSpec[] specs = {};
+        luks = {};
+        emit_status (Step.PARTITION, 0);
+        emit_log (LogLevel.INFO, "Erasing %s".printf (disk));
+
+        // Release anything that still uses the disk
+        string children;
+        run ({ "lsblk", "--noheadings", "--raw", "--paths", "--output", "PATH", disk }, null, out children);
+        foreach (unowned string path in children.strip ().split ("\n")) {
+            if (path != disk && path != "") {
+                string ignored;
+                run ({ "umount", "--recursive", path }, null, out ignored);
+                run ({ "swapoff", path }, null, out ignored);
+            }
+        }
+
+        run_checked ({ "wipefs", "--all", "--force", disk });
+        run_checked ({ "sgdisk", "--zap-all", disk });
+        run_checked ({
+            "sgdisk",
+            "--new=1:0:+%lluM".printf (EFI_MIB), "--typecode=1:EF00", "--change-name=1:EFI System Partition",
+            "--new=2:0:+%lluM".printf (BOOT_MIB), "--typecode=2:8300", "--change-name=2:boot",
+            "--new=3:0:0", password != null ? "--typecode=3:8309" : "--typecode=3:8300", "--change-name=3:root",
+            disk
+        });
+
+        string ignored;
+        run ({ "partprobe", disk }, null, out ignored);
+        run ({ "udevadm", "settle" }, null, out ignored);
+        emit_status (Step.PARTITION, 30);
+
+        string efi = partition_path (disk, 1);
+        string boot = partition_path (disk, 2);
+        string root = partition_path (disk, 3);
+
+        run_checked ({ "mkfs.fat", "-F", "32", "-n", "EFI", efi });
+        run_checked ({ "mkfs.ext4", "-F", "-L", "boot", boot });
+        emit_status (Step.PARTITION, 50);
+
+        string root_device = root;
+        if (password != null) {
+            emit_log (LogLevel.INFO, "Creating LUKS2 container on %s".printf (root));
+            run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file=-", root }, password);
+            run_checked ({ "cryptsetup", "open", "--type", "luks2", "--key-file=-", root, ROOT_MAPPER }, password);
+            opened_mappers += ROOT_MAPPER;
+            root_device = "/dev/mapper/" + ROOT_MAPPER;
+
+            string uuid;
+            run_checked ({ "cryptsetup", "luksUUID", root }, null, out uuid);
+            specs += LuksSpec () { uuid = uuid.strip (), name = ROOT_MAPPER };
+        }
+
+        run_checked ({ "mkfs.btrfs", "--force", "--label", "oculus-root", root_device });
+        emit_status (Step.PARTITION, 80);
+
+        mount_sysroot (root_device, boot, efi);
+        luks = specs;
+        emit_status (Step.PARTITION, 100);
+    }
+
+    private void prepare_custom_layout (Mount[] mounts, LuksCredentials[] credentials, out LuksSpec[] luks) throws GLib.Error {
+        LuksSpec[] specs = {};
+        luks = {};
+        emit_status (Step.PARTITION, 0);
+
+        string root = "";
+        string boot = "";
+        string efi = "";
+
+        foreach (unowned Mount m in mounts) {
+            if (m.filesystem == FileSystem.SWAP) {
+                continue;
+            }
+
+            if (m.should_format ()) {
+                emit_log (LogLevel.INFO, "Formatting %s as %s".printf (m.partition_path, m.filesystem.to_string ()));
+                format (m.partition_path, m.filesystem, m.mount_point);
+            }
+
+            switch (m.mount_point) {
+                case "/": root = m.partition_path; break;
+                case "/boot": boot = m.partition_path; break;
+                case "/boot/efi": efi = m.partition_path; break;
+            }
+        }
+
+        if (root.has_prefix ("/dev/mapper/")) {
+            string name = GLib.Path.get_basename (root);
+            foreach (unowned LuksCredentials cred in credentials) {
+                if (cred.pv == name) {
+                    string uuid;
+                    run_checked ({ "cryptsetup", "luksUUID", cred.device }, null, out uuid);
+                    specs += LuksSpec () { uuid = uuid.strip (), name = name };
+                }
+            }
+
+            if (specs.length == 0) {
+                throw new GLib.IOError.INVALID_ARGUMENT ("The encrypted root partition was not unlocked");
+            }
+        }
+
+        emit_status (Step.PARTITION, 50);
+        mount_sysroot (root, boot, efi);
+        luks = specs;
+        emit_status (Step.PARTITION, 100);
+    }
+
+    private void format (string path, FileSystem fs, string mount_point) throws GLib.Error {
+        string label = mount_point == "/" ? "oculus-root" : (mount_point == "/boot" ? "boot" : "EFI");
+        switch (fs) {
+            case FileSystem.BTRFS:
+                run_checked ({ "mkfs.btrfs", "--force", "--label", label, path });
+                break;
+            case FileSystem.XFS:
+                run_checked ({ "mkfs.xfs", "-f", "-L", label, path });
+                break;
+            case FileSystem.EXT4:
+                run_checked ({ "mkfs.ext4", "-F", "-L", label, path });
+                break;
+            case FileSystem.FAT16:
+            case FileSystem.FAT32:
+                run_checked ({ "mkfs.fat", "-F", "32", "-n", label, path });
+                break;
+            default:
+                throw new GLib.IOError.NOT_SUPPORTED ("Cannot format %s as %s", path, fs.to_string ());
+        }
+    }
+
+    private void mount_sysroot (string root, string boot, string efi) throws GLib.Error {
+        GLib.DirUtils.create_with_parents (SYSROOT, 0755);
+        string ignored;
+        run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
+
+        run_checked ({ "mount", root, SYSROOT });
+
+        if (boot != "") {
+            GLib.DirUtils.create_with_parents (SYSROOT + "/boot", 0755);
+            run_checked ({ "mount", boot, SYSROOT + "/boot" });
+        }
+
+        GLib.DirUtils.create_with_parents (SYSROOT + "/boot/efi", 0755);
+        run_checked ({ "mount", efi, SYSROOT + "/boot/efi" });
+    }
+
+    private static string partition_path (string disk, int number) {
+        unichar last = disk.get_char (disk.length - 1);
+        return last.isdigit () ? "%sp%d".printf (disk, number) : "%s%d".printf (disk, number);
+    }
+
+    // ------------------------------------------------------------------ deployment
+
+    private void deploy (InstallConfig config, LuksSpec[] luks) throws GLib.Error {
+        emit_status (Step.EXTRACT, 0);
+
+        string root_uuid;
+        run_checked ({ "findmnt", "--noheadings", "--output", "UUID", "--target", SYSROOT }, null, out root_uuid);
+
+        string[] bootc_args = {
+            "bootc", "install", "to-filesystem",
+            "--source-imgref", "containers-storage:" + Config.TARGET_IMGREF,
+            "--target-imgref", Config.TARGET_IMGREF,
+            // Installation is offline; the installed system fetches updates from the registry on its own.
+            "--skip-fetch-check",
+            "--karg", "rhgb", "--karg", "quiet",
+            "--root-mount-spec", "UUID=" + root_uuid.strip ()
+        };
+
+        string boot_uuid;
+        if (run ({ "findmnt", "--noheadings", "--output", "UUID", SYSROOT + "/boot" }, null, out boot_uuid) == 0
+            && boot_uuid.strip () != "") {
+            bootc_args += "--boot-mount-spec";
+            bootc_args += "UUID=" + boot_uuid.strip ();
+        }
+
+        foreach (unowned LuksSpec spec in luks) {
+            bootc_args += "--karg";
+            bootc_args += "rd.luks.name=%s=%s".printf (spec.uuid, spec.name);
+        }
+
+        bootc_args += "/target";
+
+        string[] podman = prepare_container_storage ();
+        podman += "run";
+        podman += "--rm";
+        podman += "--privileged";
+        podman += "--pid=host";
+        podman += "--security-opt=label=type:unconfined_t";
+        podman += "-v";
+        podman += "/dev:/dev";
+        podman += "-v";
+        podman += "/var/lib/containers:/var/lib/containers";
+        podman += "-v";
+        podman += SYSROOT + ":/target";
+        foreach (unowned string extra in container_mounts) {
+            podman += "-v";
+            podman += extra;
+        }
+
+        podman += Config.TARGET_IMGREF;
+        foreach (unowned string arg in bootc_args) {
+            podman += arg;
+        }
+
+        emit_log (LogLevel.INFO, "Deploying %s".printf (Config.TARGET_IMGREF));
+        stream (podman, Step.EXTRACT);
+
+        emit_status (Step.CONFIGURE, 0);
+        configure_system (config);
+        emit_status (Step.CONFIGURE, 100);
+
+        emit_status (Step.BOOTLOADER, 0);
+        cleanup ();
+        emit_status (Step.BOOTLOADER, 90);
+    }
+
+    private string[] container_mounts = {};
+
+    /**
+     * Makes the offline image visible to podman: either as a read-only additional image store (a
+     * directory) or by loading an oci-archive (a file) into the live system's image storage.
+     */
+    private string[] prepare_container_storage () throws GLib.Error {
+        container_mounts = {};
+
+        if (GLib.FileUtils.test (Config.SOURCE_PATH, GLib.FileTest.IS_DIR)) {
+            GLib.DirUtils.create_with_parents ("/run/oculus-installer", 0755);
+            string conf = "[storage]\ndriver = \"overlay\"\ngraphroot = \"/var/lib/containers/storage\"\n"
+                + "runroot = \"/run/containers/storage\"\n\n[storage.options]\n"
+                + "additionalimagestores = [\"%s\"]\n".printf (Config.SOURCE_PATH);
+            GLib.FileUtils.set_contents ("/run/oculus-installer/storage.conf", conf);
+
+            // bootc reads the image from containers-storage inside the container, so it needs the same view
+            container_mounts += "/run/oculus-installer/storage.conf:/etc/containers/storage.conf:ro";
+            container_mounts += "%s:%s:ro".printf (Config.SOURCE_PATH, Config.SOURCE_PATH);
+
+            GLib.Environment.set_variable ("CONTAINERS_STORAGE_CONF", "/run/oculus-installer/storage.conf", true);
+        } else {
+            emit_log (LogLevel.INFO, "Loading the offline image archive");
+            stream ({ "podman", "load", "--input", Config.SOURCE_PATH }, Step.EXTRACT);
+        }
+
+        return { "podman" };
+    }
+
+    private void configure_system (InstallConfig config) throws GLib.Error {
+        string? deployment = find_deployment ();
+        if (deployment == null) {
+            emit_log (LogLevel.WARN, "Could not locate the deployment to configure; first boot settings will be used");
+            return;
+        }
+
+        string etc = deployment + "/etc";
+        emit_log (LogLevel.INFO, "Configuring %s".printf (etc));
+
+        if (Regex.match_simple ("^[A-Za-z0-9_.@-]+$", config.lang)) {
+            GLib.FileUtils.set_contents (etc + "/locale.conf", "LANG=%s\n".printf (config.lang));
+        }
+
+        if (Regex.match_simple ("^[a-z0-9_-]+$", config.keyboard_layout)) {
+            string vconsole = "KEYMAP=%s\nXKBLAYOUT=%s\n".printf (config.keyboard_layout, config.keyboard_layout);
+            if (Regex.match_simple ("^[A-Za-z0-9_-]+$", config.keyboard_variant)) {
+                vconsole += "XKBVARIANT=%s\n".printf (config.keyboard_variant);
+            }
+
+            GLib.FileUtils.set_contents (etc + "/vconsole.conf", vconsole);
+        }
+
+        if (Regex.match_simple ("^[A-Za-z0-9-]{1,63}$", config.hostname)) {
+            GLib.FileUtils.set_contents (etc + "/hostname", config.hostname + "\n");
+        }
+    }
+
+    private string? find_deployment () {
+        try {
+            var deploy_root = GLib.File.new_for_path (SYSROOT + "/ostree/deploy");
+            var stateroots = deploy_root.enumerate_children (GLib.FileAttribute.STANDARD_NAME, 0);
+            GLib.FileInfo stateroot;
+            while ((stateroot = stateroots.next_file ()) != null) {
+                var deployments = deploy_root.get_child (stateroot.get_name ()).get_child ("deploy");
+                var iter = deployments.enumerate_children (GLib.FileAttribute.STANDARD_NAME, 0);
+                GLib.FileInfo info;
+                while ((info = iter.next_file ()) != null) {
+                    if (info.get_name ().has_suffix (".0")) {
+                        return deployments.get_child (info.get_name ()).get_path ();
+                    }
+                }
+            }
+        } catch (GLib.Error e) {
+            warning ("Unable to find deployment: %s", e.message);
+        }
+
+        return null;
+    }
+
+    private void cleanup () {
+        string ignored;
+        run ({ "sync" }, null, out ignored);
+        run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
+
+        foreach (unowned string mapper in opened_mappers) {
+            run ({ "cryptsetup", "close", mapper }, null, out ignored);
+        }
+
+        opened_mappers = {};
+    }
+
+    // ------------------------------------------------------------------ process helpers
+
+    private void emit_log (LogLevel level, string message) {
+        Idle.add (() => {
+            on_log_message (level, message);
+            return GLib.Source.REMOVE;
+        });
+    }
+
+    private void emit_status (Step step, int percent) {
+        Idle.add (() => {
+            on_status (InstallerDaemon.Status () { step = step, percent = percent });
+            return GLib.Source.REMOVE;
+        });
+    }
+
+    /** Runs a command and captures its output; returns the exit status, or -1 if it could not be run. */
+    private int run (string[] argv, string? input, out string output) {
+        var flags = GLib.SubprocessFlags.STDOUT_PIPE | GLib.SubprocessFlags.STDERR_MERGE;
+        if (input != null) {
+            flags |= GLib.SubprocessFlags.STDIN_PIPE;
+        }
+
+        try {
+            var process = new GLib.Subprocess.newv (argv, flags);
+            process.communicate_utf8 (input, null, out output, null);
+            return process.get_if_exited () ? process.get_exit_status () : -1;
+        } catch (GLib.Error e) {
+            output = e.message;
+            return -1;
+        }
+    }
+
+    private void run_checked (string[] argv, string? input = null, out string output = null) throws GLib.Error {
+        string result;
+        int status = run (argv, input, out result);
+        output = result;
+        if (status != 0) {
+            // Never log the input: it may be a passphrase.
+            throw new GLib.IOError.FAILED ("%s failed (%d): %s".printf (argv[0], status, result.strip ()));
+        }
+    }
+
+    private void stream (string[] argv, Step step) throws GLib.Error {
+        var process = new GLib.Subprocess.newv (argv, GLib.SubprocessFlags.STDOUT_PIPE | GLib.SubprocessFlags.STDERR_MERGE);
+        var reader = new GLib.DataInputStream (process.get_stdout_pipe ());
+
+        int percent = 5;
+        string? line;
+        while ((line = reader.read_line_utf8 ()) != null) {
+            string text = line.strip ();
+            if (text == "") {
+                continue;
+            }
+
+            emit_log (LogLevel.INFO, text);
+
+            // bootc has no machine readable progress here, so derive a smooth estimate from its output.
+            if (text.contains ("Installing bootloader") || text.contains ("bootupd")) {
+                percent = int.max (percent, 92);
+            } else if (text.contains ("Deploying container image") || text.contains ("Deploying")) {
+                percent = int.max (percent, 40);
+            } else if (text.contains ("Importing") || text.contains ("Fetching") || text.contains ("layers")) {
+                percent = int.max (percent, 15);
+            } else {
+                percent = int.min (90, percent + 1);
+            }
+
+            emit_status (step, percent);
+        }
+
+        process.wait ();
+        if (!process.get_successful ()) {
+            throw new GLib.IOError.FAILED ("%s exited with status %d".printf (argv[0], process.get_exit_status ()));
+        }
+
+        emit_status (step, 100);
+    }
+}

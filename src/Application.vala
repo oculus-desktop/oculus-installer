@@ -8,20 +8,37 @@
 public class Installer.App : Gtk.Application {
     public const OptionEntry[] INSTALLER_OPTIONS = {
         { "test", 't', 0, OptionArg.NONE, out test_mode, "Non-destructive test mode", null},
+        { "self-test", 0, 0, OptionArg.NONE, out self_test, "Run the headless backend self test and exit", null},
         { null }
     };
 
     public static bool test_mode;
+    public static bool self_test;
 
     public App () {
         Object (
-            application_id: "io.elementary.installer",
+            application_id: "io.oculusdesktop.installer",
             flags: ApplicationFlags.FLAGS_NONE
         );
     }
 
     construct {
         add_main_option_entries (INSTALLER_OPTIONS);
+    }
+
+    public override int handle_local_options (VariantDict options) {
+        if (self_test) {
+            string? failure = InstallerDaemon.Lsblk.self_test ();
+            if (failure != null) {
+                stderr.printf ("self-test FAILED: %s\n", failure);
+                return 1;
+            }
+
+            print ("self-test passed\n");
+            return 0;
+        }
+
+        return -1;
     }
 
     public override void startup () {

@@ -36,3 +36,9 @@ foreach i : icon_sizes
         rename: meson.project_name() + '.svg'
     )
 endforeach
+
+install_data(
+    meson.project_name() + '.policy',
+    install_dir: get_option('datadir') / 'polkit-1' / 'actions'
+)
+

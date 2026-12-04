@@ -1,0 +1,4 @@
+namespace InstallerDaemon.Config {
+    public const string TARGET_IMGREF = @TARGET_IMGREF@;
+    public const string SOURCE_PATH = @SOURCE_PATH@;
+}

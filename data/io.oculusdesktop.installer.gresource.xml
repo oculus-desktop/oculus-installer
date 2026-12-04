@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/io/elementary/installer">
+  <gresource prefix="/io/oculusdesktop/installer">
     <file compressed="true">Application.css</file>
     <file compressed="true">wallpaper.jpg</file>
   </gresource>
-  <gresource prefix="/io/elementary/installer/icons">
-    <file alias="io.elementary.installer.caution.svg" compressed="true" preprocess="xml-stripblanks">caution.svg</file>
-    <file alias="io.elementary.installer.emblem-downloads.svg" compressed="true" preprocess="xml-stripblanks">emblem-downloads.svg</file>
+  <gresource prefix="/io/oculusdesktop/installer/icons">
+    <file alias="io.oculusdesktop.installer.caution.svg" compressed="true" preprocess="xml-stripblanks">caution.svg</file>
+    <file alias="io.oculusdesktop.installer.emblem-downloads.svg" compressed="true" preprocess="xml-stripblanks">emblem-downloads.svg</file>
     <file alias="24x24/categories/io.elementary.settings-symbolic.svg" compressed="true" preprocess="xml-stripblanks">io.elementary.settings.svg</file>
     <file alias="24x24@2/categories/io.elementary.settings-symbolic.svg" compressed="true" preprocess="xml-stripblanks">io.elementary.settings.svg</file>
     <file alias="scalable/devices/media-memory-symbolic.svg" compressed="true" preprocess="xml-stripblanks">media-memory-symbolic.svg</file>

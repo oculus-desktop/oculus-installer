@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=Install elementary OS
+Name=Install Oculus Desktop
 Comment=Install the system
 Exec=gnome-session-quit --no-prompt
-Icon=io.elementary.installer
+Icon=io.oculusdesktop.installer
 Terminal=false
 Type=Application
 StartupNotify=true

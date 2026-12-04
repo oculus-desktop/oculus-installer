@@ -40,7 +40,7 @@ public class Installer.CheckView : AbstractInstallerView {
     }
 
     construct {
-        var image = new Gtk.Image.from_icon_name ("io.elementary.installer.caution") {
+        var image = new Gtk.Image.from_icon_name ("io.oculusdesktop.installer.caution") {
             pixel_size = 128,
             valign = Gtk.Align.END
         };
@@ -50,12 +50,6 @@ public class Installer.CheckView : AbstractInstallerView {
         var title_label = new Gtk.Label (title) {
             valign = Gtk.Align.START
         };
-
-        var beta_view = new CheckView (
-            _("Pre-Release Version"),
-            _("Only install on devices dedicated for development. <b>You will not be able to upgrade to a stable release</b>."),
-            "applications-development"
-        );
 
         var vm_view = new CheckView (
             _("Virtual Machine"),
@@ -99,18 +93,6 @@ public class Installer.CheckView : AbstractInstallerView {
         memory = get_mem_info ();
         if (memory < MINIMUM_MEMORY) {
             minimum_specs = false;
-        }
-
-        var apt_sources = File.new_for_path ("/etc/apt/sources.list.d/elementary.list");
-        try {
-            var @is = apt_sources.read ();
-            var dis = new DataInputStream (@is);
-
-            if ("daily" in dis.read_line () || Installer.App.test_mode) {
-                message_box.append (beta_view);
-            }
-        } catch (Error e) {
-            critical ("Couldn't read apt sources: %s", e.message);
         }
 
         if (get_vm () || Installer.App.test_mode) {

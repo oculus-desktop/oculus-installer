@@ -31,7 +31,7 @@ public class Installer.DiskView : AbstractInstallerView {
             pixel_size = 128
         };
 
-        var install_badge = new Gtk.Image.from_icon_name ("io.elementary.installer.emblem-downloads") {
+        var install_badge = new Gtk.Image.from_icon_name ("io.oculusdesktop.installer.emblem-downloads") {
             pixel_size = 64,
             halign = Gtk.Align.END,
             valign = Gtk.Align.END
