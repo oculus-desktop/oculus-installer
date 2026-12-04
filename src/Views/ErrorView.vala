@@ -99,8 +99,11 @@ public class ErrorView : AbstractInstallerView {
         grid.attach (description_label, 0, 0, 2);
         grid.attach (redo_image, 0, 1);
         grid.attach (try_label, 1, 1);
-        grid.attach (demo_image, 0, 2);
-        grid.attach (launch_label, 1, 2);
+        if (Utils.can_try_desktop ()) {
+            grid.attach (demo_image, 0, 2);
+            grid.attach (launch_label, 1, 2);
+        }
+
         grid.attach (restart_image, 0, 3);
         grid.attach (restart_label, 1, 3);
         grid.attach (terminal_button, 0, 4, 2);
@@ -119,7 +122,10 @@ public class ErrorView : AbstractInstallerView {
         install_button.add_css_class (Granite.CssClass.SUGGESTED);
 
         action_box_end.append (restart_button);
-        action_box_end.append (demo_button);
+        if (Utils.can_try_desktop ()) {
+            action_box_end.append (demo_button);
+        }
+
         action_box_end.append (install_button);
 
         restart_button.clicked.connect (Utils.restart);

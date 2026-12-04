@@ -38,7 +38,7 @@ public class Installer.ConfirmView : AbstractInstallerView {
         );
 
         var updates_row = new DescriptionRow (
-            _("The installation works offline. Once installed, system updates are downloaded from the Oculus Desktop image registry."),
+            _("%s is downloaded while it installs, so an internet connection is required. After that, system updates come from the same image registry.").printf (Utils.get_pretty_name ()),
             "network-wireless-symbolic",
             "blue"
         );

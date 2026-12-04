@@ -1,7 +1,5 @@
 [Unit]
 Description=Oculus Desktop Installer Backend
-# Only ever run from the Live ISO, where the offline image is mounted
-ConditionPathExists=/run/install/oculus-os-image
 
 [Service]
 Type=dbus

@@ -18,8 +18,8 @@
 
 /**
  * Installer backend for Oculus Desktop. It partitions (and optionally LUKS2-encrypts) the target
- * disk, mounts it at /mnt/sysroot and deploys the offline os-image from the Live ISO with
- * `bootc install to-filesystem`, leaving the installed system tracking the registry image.
+ * disk, mounts it at /mnt/sysroot and downloads the release stream image from the registry and deploys it
+ * with `bootc install to-filesystem`, leaving the installed system tracking that same image.
  */
 [DBus (name = "com.oculusdesktop.InstallerDaemon")]
 public class InstallerDaemon.BootcBackend : GLib.Object {

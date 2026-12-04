@@ -48,7 +48,9 @@ public class Installer.DiskView : AbstractInstallerView {
         var install_label = new Gtk.Label (title);
 
         var install_desc_label = new Gtk.Label (
-            _("This will erase all data on the selected drive. If you have not backed your data up, you can cancel the installation and use Demo Mode.")
+            Utils.can_try_desktop ()
+                ? _("This will erase all data on the selected drive. If you have not backed your data up, you can cancel the installation and use Demo Mode.")
+                : _("This will erase all data on the selected drive. If you have not backed your data up, you can cancel the installation.")
         ) {
             wrap = true,
             xalign = 0
