@@ -2,7 +2,7 @@ project(
     'com.oculusdesktop.installer',
     'vala', 'c',
     meson_version : '>= 0.56.0',
-    version: '8.1.3-oculus.11'
+    version: '27.0'
 )
 
 add_global_arguments('-DGETTEXT_PACKAGE="' + meson.project_name() + '"', language:'c')

@@ -7,8 +7,8 @@
   <gresource prefix="/com/oculusdesktop/installer/icons">
     <file alias="com.oculusdesktop.installer.caution.svg" compressed="true" preprocess="xml-stripblanks">caution.svg</file>
     <file alias="com.oculusdesktop.installer.emblem-downloads.svg" compressed="true" preprocess="xml-stripblanks">emblem-downloads.svg</file>
-    <file alias="24x24/categories/io.elementary.settings-symbolic.svg" compressed="true" preprocess="xml-stripblanks">io.elementary.settings.svg</file>
-    <file alias="24x24@2/categories/io.elementary.settings-symbolic.svg" compressed="true" preprocess="xml-stripblanks">io.elementary.settings.svg</file>
+    <file alias="24x24/categories/io.elementary.settings-symbolic.svg" compressed="true" preprocess="xml-stripblanks">com.oculusdesktop.settings.svg</file>
+    <file alias="24x24@2/categories/io.elementary.settings-symbolic.svg" compressed="true" preprocess="xml-stripblanks">com.oculusdesktop.settings.svg</file>
     <file alias="scalable/devices/media-memory-symbolic.svg" compressed="true" preprocess="xml-stripblanks">media-memory-symbolic.svg</file>
     <!-- Logos of operating systems detected on existing partitions (names from InstallerDaemon.OsRelease.icon_name) -->
     <file alias="os-linux-arch.svg" compressed="true" preprocess="xml-stripblanks">os-icons/Arch.svg</file>
