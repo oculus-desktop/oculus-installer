@@ -19,6 +19,16 @@ lsblk_parser_test = executable(
 
 test('Lsblk parser test', lsblk_parser_test)
 
+os_release_test = executable(
+    'OsReleaseTest',
+    'OsReleaseTest.vala',
+    meson.project_source_root() / 'common' / 'OsRelease.vala',
+    dependencies: [glib_dep, gobject_dep],
+    install: false
+)
+
+test('OS release detection test', os_release_test)
+
 splash_sources = files(
     meson.project_source_root() / 'src' / 'Splash' / 'RibbonGeometry.vala',
     meson.project_source_root() / 'src' / 'Splash' / 'SplashTimeline.vala',

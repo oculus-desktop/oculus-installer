@@ -159,7 +159,10 @@ namespace InstallerDaemon.Lsblk {
             start_sector = start,
             end_sector = sectors > 0 ? start + sectors - 1 : start,
             sectors_used = usage,
-            current_lvm_volume_group = ""
+            current_lvm_volume_group = "",
+            os_id = "",
+            os_name = "",
+            os_id_like = ""
         };
     }
 

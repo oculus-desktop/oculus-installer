@@ -42,8 +42,25 @@ public class Installer.PartitionBlock : Adw.Bin {
             valign = END
         };
 
-        child = image;
-        tooltip_text = partition.device_path;
+        var overlay = new Gtk.Overlay () {
+            child = image
+        };
+
+        // Logo of the operating system already installed on this partition (from its os-release), if any
+        if (partition.os_id != null && partition.os_id != "") {
+            overlay.add_overlay (new Gtk.Image.from_icon_name (
+                InstallerDaemon.OsRelease.icon_name (partition.os_id, partition.os_id_like ?? "")
+            ) {
+                halign = START,
+                valign = END,
+                pixel_size = 24
+            });
+        }
+
+        child = overlay;
+        tooltip_text = (partition.os_name != null && partition.os_name != "")
+            ? "%s\n%s".printf (partition.os_name, partition.device_path)
+            : partition.device_path;
 
         add_css_class (partition.filesystem.to_string ());
 

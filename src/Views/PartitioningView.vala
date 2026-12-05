@@ -364,7 +364,10 @@ public class Installer.PartitioningView : AbstractInstallerView {
                 tag = 1,
                 value = 73486552
             },
-            current_lvm_volume_group = ""
+            current_lvm_volume_group = "",
+            os_id = "windows",
+            os_name = "Windows",
+            os_id_like = ""
         };
 
         physical_disks += InstallerDaemon.Disk () {

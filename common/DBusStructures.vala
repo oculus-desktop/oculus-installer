@@ -132,6 +132,13 @@ public struct InstallerDaemon.Partition {
     uint64 end_sector;
     PartitionUsage sectors_used;
     string? current_lvm_volume_group;
+
+    /** ID= of an operating system found on this partition (os-release), or "" if none was detected. */
+    string os_id;
+    /** PRETTY_NAME of that operating system, or "". */
+    string os_name;
+    /** ID_LIKE of that operating system, or "". */
+    string os_id_like;
 }
 
 public struct InstallerDaemon.InstallConfig {

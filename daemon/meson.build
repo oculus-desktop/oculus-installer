@@ -10,6 +10,7 @@ daemon_dependencies = [
     gio_dep,
     gobject_dep,
     json_glib_dep,
+    meson.get_compiler('vala').find_library('posix'),
 ]
 
 daemon_config = configuration_data()

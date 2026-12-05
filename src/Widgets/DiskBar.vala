@@ -229,7 +229,9 @@ public class Installer.DiskBar: Gtk.Box {
 
         public Legend (InstallerDaemon.Partition partition, uint64 sector_size) {
             Object (
-                ppath: partition.device_path,
+                ppath: (partition.os_name != null && partition.os_name != "")
+                    ? "%s (%s)".printf (partition.os_name, partition.device_path)
+                    : partition.device_path,
                 // Calculate the actual size of the partition in bytes for the label
                 size: (partition.end_sector - partition.start_sector) * sector_size,
                 fs: partition.filesystem.to_string (),

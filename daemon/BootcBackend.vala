@@ -60,7 +60,151 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     public DiskInfo get_disks (bool get_partitions = false) throws GLib.Error {
         string output;
         run_checked ({ "lsblk", "--json", "--bytes", "--tree", "--output", Lsblk.COLUMNS }, null, out output);
-        return Lsblk.parse (output, get_partitions);
+        var info = Lsblk.parse (output, get_partitions);
+
+        // Identify operating systems already installed on the partitions (read-only; never while installing)
+        if (get_partitions && !installing) {
+            for (int d = 0; d < info.physical_disks.length; d++) {
+                for (int p = 0; p < info.physical_disks[d].partitions.length; p++) {
+                    detect_os (ref info.physical_disks[d].partitions[p]);
+                }
+            }
+        }
+
+        return info;
+    }
+
+    // ------------------------------------------------------------------ OS detection
+
+    /**
+     * Mounts the partition read-only in a private directory and fills in os_id/os_name/os_id_like from the
+     * os-release of an existing installation (plain root, Fedora/Ubuntu btrfs subvolume layouts, ostree/bootc
+     * deployments) or recognizes Windows on NTFS. Failures are never fatal: the partition just stays unlabeled.
+     */
+    private void detect_os (ref Partition part) {
+        string options;
+        switch (part.filesystem) {
+            case FileSystem.EXT2:
+            case FileSystem.EXT3:
+            case FileSystem.EXT4:
+                options = "ro,nosuid,nodev,noexec,noload";
+                break;
+            case FileSystem.XFS:
+                options = "ro,nosuid,nodev,noexec,norecovery";
+                break;
+            case FileSystem.BTRFS:
+            case FileSystem.F2FS:
+            case FileSystem.NTFS:
+                options = "ro,nosuid,nodev,noexec";
+                break;
+            default:
+                return;
+        }
+
+        if (!is_safe_device_path (part.device_path)) {
+            return;
+        }
+
+        string? dir = GLib.DirUtils.mkdtemp (GLib.Path.build_filename (GLib.Environment.get_tmp_dir (), "oculus-os-probe-XXXXXX"));
+        if (dir == null) {
+            return;
+        }
+
+        string ignored;
+        bool mounted;
+        if (part.filesystem == FileSystem.NTFS) {
+            // Prefer the in-kernel driver (a module on Fedora, so it may be absent from a minimal live image);
+            // fall back to ntfs-3g (FUSE), then to whatever `mount` picks on its own.
+            mounted = run ({ "mount", "-t", "ntfs3", "-o", options, part.device_path, dir }, null, out ignored) == 0
+                || run ({ "mount", "-t", "ntfs-3g", "-o", options, part.device_path, dir }, null, out ignored) == 0
+                || run ({ "mount", "-o", options, part.device_path, dir }, null, out ignored) == 0;
+        } else {
+            mounted = run ({ "mount", "-o", options, part.device_path, dir }, null, out ignored) == 0;
+        }
+
+        if (mounted) {
+            if (part.filesystem == FileSystem.NTFS) {
+                if (GLib.FileUtils.test (GLib.Path.build_filename (dir, "Windows", "System32"), GLib.FileTest.IS_DIR)) {
+                    part.os_id = "windows";
+                    part.os_name = "Windows";
+                }
+            } else {
+                read_os_release (dir, ref part);
+            }
+
+            run ({ "umount", dir }, null, out ignored);
+        }
+
+        GLib.DirUtils.remove (dir);
+    }
+
+    private void read_os_release (string mount_dir, ref Partition part) {
+        foreach (unowned string subvolume in InstallerDaemon.OsRelease.BTRFS_SUBVOLUMES) {
+            string root = subvolume == "" ? mount_dir : GLib.Path.build_filename (mount_dir, subvolume);
+
+            foreach (unowned string file in InstallerDaemon.OsRelease.RELEASE_FILES) {
+                if (apply_os_release (GLib.Path.build_filename (root, file), mount_dir, ref part)) {
+                    return;
+                }
+            }
+
+            // ostree/bootc deployment: <root>/ostree/deploy/<stateroot>/deploy/<checksum>.<n>/
+            string deploy_base = GLib.Path.build_filename (root, InstallerDaemon.OsRelease.OSTREE_DEPLOY_DIR);
+            try {
+                var stateroots = GLib.Dir.open (deploy_base);
+                unowned string? stateroot;
+                while ((stateroot = stateroots.read_name ()) != null) {
+                    string deployments = GLib.Path.build_filename (deploy_base, stateroot, "deploy");
+                    var deployment_dir = GLib.Dir.open (deployments);
+                    unowned string? deployment;
+                    while ((deployment = deployment_dir.read_name ()) != null) {
+                        foreach (unowned string file in InstallerDaemon.OsRelease.RELEASE_FILES) {
+                            if (apply_os_release (GLib.Path.build_filename (deployments, deployment, file), mount_dir, ref part)) {
+                                return;
+                            }
+                        }
+                    }
+                }
+            } catch (GLib.FileError e) {
+                // no ostree layout here
+            }
+        }
+    }
+
+    /**
+     * Reads one candidate file. The probed filesystem is untrusted, so the path is resolved with realpath and
+     * must stay inside the probe mount (an absolute symlink such as /etc/os-release -> /usr/lib/os-release would
+     * resolve on the *host* and is refused); only a small regular file with a valid ID counts.
+     */
+    private bool apply_os_release (string path, string mount_dir, ref Partition part) {
+        string? base_dir = Posix.realpath (mount_dir);
+        string? real = Posix.realpath (path);
+        if (base_dir == null || real == null || !real.has_prefix (base_dir + "/")) {
+            return false;
+        }
+
+        try {
+            var file_info = GLib.File.new_for_path (real).query_info ("standard::type,standard::size", GLib.FileQueryInfoFlags.NOFOLLOW_SYMLINKS);
+            if (file_info.get_file_type () != GLib.FileType.REGULAR || file_info.get_size () > 65536) {
+                return false;
+            }
+
+            string contents;
+            GLib.FileUtils.get_contents (real, out contents);
+
+            string id, pretty_name, id_like;
+            InstallerDaemon.OsRelease.parse (contents, out id, out pretty_name, out id_like);
+            if (!InstallerDaemon.OsRelease.is_valid_id (id)) {
+                return false;
+            }
+
+            part.os_id = id;
+            part.os_name = pretty_name.length > 128 ? pretty_name.substring (0, 128) : pretty_name;
+            part.os_id_like = id_like.length > 128 ? id_like.substring (0, 128) : id_like;
+            return true;
+        } catch (GLib.Error e) {
+            return false;
+        }
     }
 
     public int decrypt_partition (string path, string pv, string password, GLib.BusName sender) throws GLib.Error {
