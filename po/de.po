@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pantheon-calculator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2025-09-19 20:55+0000\n"
 "Last-Translator: Uwe S <saabisto@gmx.de>\n"
 "Language-Team: German <https://l10n.elementaryos.org/projects/installer/"
@@ -20,22 +20,22 @@ msgstr ""
 "X-Generator: Weblate 5.11.4\n"
 "X-Launchpad-Export-Date: 2016-09-27 06:40+0000\n"
 
-#: src/Application.vala:54
+#: src/Application.vala:73
 msgid "Connect to a Power Source"
 msgstr "Stromversorgung anschließen"
 
-#: src/Application.vala:55
+#: src/Application.vala:74
 msgid "Installation will not succeed if this device loses power."
 msgstr ""
 "Die Installation würde scheitern, wenn die Energieversorgung des Geräts "
 "versagt."
 
-#: src/Application.vala:68
+#: src/Application.vala:121
 #, c-format
 msgid "Install %s"
 msgstr "%s installieren"
 
-#: src/Application.vala:76
+#: src/Application.vala:136
 msgid "operating system is being installed"
 msgstr "Betriebssystem wurde installiert"
 
@@ -47,7 +47,7 @@ msgstr "Testbetrieb beenden"
 msgid "Test mode reboot"
 msgstr "Testbetrieb neu starten"
 
-#: src/Utils.vala:74
+#: src/Utils.vala:79
 msgid "Test mode switch user"
 msgstr "Testmodus: Benutzer wechseln"
 
@@ -73,55 +73,43 @@ msgid "Before Installing"
 msgstr "Vor der Installation"
 
 #: src/Views/CheckView.vala:55
-msgid "Pre-Release Version"
-msgstr "Vorabversion"
-
-#: src/Views/CheckView.vala:56
-msgid ""
-"Only install on devices dedicated for development. <b>You will not be able "
-"to upgrade to a stable release</b>."
-msgstr ""
-"Installieren Sie diese Version nur auf Entwicklungsgeräten. <b>Sie kann "
-"nicht auf eine stabile Version aktualisiert werden</b>."
-
-#: src/Views/CheckView.vala:61
 msgid "Virtual Machine"
 msgstr "Virtuelle Maschine"
 
-#: src/Views/CheckView.vala:62
+#: src/Views/CheckView.vala:56
 #, c-format
 msgid "Some parts of %s may run slowly, freeze, or not function properly."
 msgstr ""
 "Einige Bestandteile von %s werden möglicherweise nur langsam ausführt, "
 "kommen zum Stillstand oder funktionieren nicht korrekt."
 
-#: src/Views/CheckView.vala:67
+#: src/Views/CheckView.vala:61
 msgid "Your Device May Be Too Slow"
 msgstr "Ihr Gerät ist möglicherweise zu langsam"
 
-#: src/Views/CheckView.vala:68
+#: src/Views/CheckView.vala:62
 msgid "This may cause it to run slowly or freeze."
 msgstr ""
 "Dies führt möglicherweise dazu, dass es nur langsam ausgeführt wird oder zum "
 "Stillstand kommt."
 
-#: src/Views/CheckView.vala:86
+#: src/Views/CheckView.vala:80
 msgid "Install Anyway"
 msgstr "Trotzdem installieren"
 
-#: src/Views/CheckView.vala:230
+#: src/Views/CheckView.vala:212
 msgid "Recommended:"
 msgstr "Empfohlen:"
 
-#: src/Views/CheckView.vala:236
+#: src/Views/CheckView.vala:218
 msgid "Your Device:"
 msgstr "Ihr Gerät:"
 
-#: src/Views/CheckView.vala:242 src/Views/CheckView.vala:246
+#: src/Views/CheckView.vala:224 src/Views/CheckView.vala:228
 msgid "Processor:"
 msgstr "Prozessor:"
 
-#: src/Views/CheckView.vala:258 src/Views/CheckView.vala:262
+#: src/Views/CheckView.vala:240 src/Views/CheckView.vala:244
 msgid "Memory:"
 msgstr "Arbeitsspeicher:"
 
@@ -129,7 +117,7 @@ msgstr "Arbeitsspeicher:"
 msgid "Select a Drive"
 msgstr "Laufwerk wählen"
 
-#: src/Views/DiskView.vala:51
+#: src/Views/DiskView.vala:52
 msgid ""
 "This will erase all data on the selected drive. If you have not backed your "
 "data up, you can cancel the installation and use Demo Mode."
@@ -138,65 +126,60 @@ msgstr ""
 "Ihre Daten noch nicht gesichert haben, können Sie die Installation abbrechen "
 "und den Testmodus verwenden."
 
-#: src/Views/DiskView.vala:71 src/Views/PartitioningView.vala:112
+#: src/Views/DiskView.vala:53
+#, fuzzy
+msgid ""
+"This will erase all data on the selected drive. If you have not backed your "
+"data up, you can cancel the installation."
+msgstr ""
+"Dabei werden sämtliche Daten auf dem gewählten Laufwerk gelöscht. Wenn Sie "
+"Ihre Daten noch nicht gesichert haben, können Sie die Installation abbrechen "
+"und den Testmodus verwenden."
+
+#: src/Views/DiskView.vala:73 src/Views/PartitioningView.vala:109
 msgid "Getting the current configuration…"
 msgstr "Aktuelle Konfiguration laden …"
 
-#: src/Views/DiskView.vala:96 src/Views/PartitioningView.vala:145
+#: src/Views/DiskView.vala:98 src/Views/PartitioningView.vala:142
 #: src/Views/TryInstallView.vala:83
 msgid "Next"
 msgstr "Weiter"
 
-#: src/Views/DriversView.vala:24
-msgid "Additional Drivers"
-msgstr "Zusätzliche Treiber"
+#: src/Views/ConfirmView.vala:24
+#, fuzzy
+msgid "Ready to Install"
+msgstr "Testen oder installieren"
 
-#: src/Views/DriversView.vala:28
+#: src/Views/ConfirmView.vala:28
+#, c-format
+msgid "%s will be installed and set up the first time you start your device."
+msgstr ""
+
+#: src/Views/ConfirmView.vala:35
 msgid ""
-"Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may "
-"not function properly without additional drivers. Most devices do not "
-"require additional drivers."
+"The selected drive will be erased. Back up anything you want to keep before "
+"continuing."
 msgstr ""
-"Broadcom®-Wi-Fi-Adapter, NVIDIA®-Grafikkarten und einige virtuelle Maschinen "
-"arbeiten möglicherweise nicht ordnungsgemäß ohne zusätzliche Treiber. Die "
-"meisten Geräte benötigen keine zusätzliche Treiber."
 
-#: src/Views/DriversView.vala:35
+#: src/Views/ConfirmView.vala:41
+#, c-format
 msgid ""
-"Proprietary drivers contain private code that can't be reviewed. Security "
-"and other updates are dependent on the driver vendor."
+"%s is downloaded while it installs, so an internet connection is required. "
+"After that, system updates come from the same image registry."
 msgstr ""
-"Proprietäre Treiber enthalten vertraulichen Code, der nicht überprüft werden "
-"kann. Sicherheit und Aktualisierungen hängen vom Treiberhersteller ab."
 
-#: src/Views/DriversView.vala:41
-msgid "An Internet connection is required to install NVIDIA® graphics drivers."
-msgstr ""
-"Zur Installation der NVIDIA®-Treiber wird eine Internet-Verbindung benötigt."
-
-#: src/Views/DriversView.vala:47
+#: src/Views/ConfirmView.vala:47
 msgid ""
-"Proprietary drivers can be installed later through System Settings → System, "
-"but an Internet connection will be required for all drivers."
+"You will create your user account the first time you start the installed "
+"system."
 msgstr ""
-"Proprietäre Treiber können später über Systemeinstellungen → System "
-"installiert werden, allerdings wird für alle Treiber eine Internet-"
-"Verbindung benötigt."
 
-#: src/Views/DriversView.vala:52
-msgid ""
-"Include third-party proprietary drivers when installing. I agree to their "
-"respective licenses and terms of use."
-msgstr ""
-"Auch proprietäre Treiber von dritter Seite installieren. Ich stimme ihren "
-"jeweiligen Lizenzen und Nutzungsbedingungen zu."
-
-#: src/Views/DriversView.vala:75 src/Views/KeyboardLayoutView.vala:54
-#: src/Views/PartitioningView.vala:141 src/Views/TryInstallView.vala:79
+#: src/Views/ConfirmView.vala:66 src/Views/KeyboardLayoutView.vala:54
+#: src/Views/PartitioningView.vala:138 src/Views/TryInstallView.vala:79
 msgid "Back"
 msgstr "Zurück"
 
-#: src/Views/DriversView.vala:79
+#: src/Views/ConfirmView.vala:70
 msgid "Erase and Install"
 msgstr "Löschen und installieren"
 
@@ -302,15 +285,15 @@ msgstr "Starten Sie das Gerät von einem anderen Datenträger neu"
 msgid "Details"
 msgstr "Details"
 
-#: src/Views/ErrorView.vala:114 src/Views/SuccessView.vala:61
+#: src/Views/ErrorView.vala:117 src/Views/SuccessView.vala:61
 msgid "Restart Device"
 msgstr "Gerät neu starten"
 
-#: src/Views/ErrorView.vala:116 src/Views/TryInstallView.vala:36
+#: src/Views/ErrorView.vala:119 src/Views/TryInstallView.vala:36
 msgid "Try Demo Mode"
 msgstr "Testmodus verwenden"
 
-#: src/Views/ErrorView.vala:118
+#: src/Views/ErrorView.vala:121
 msgid "Try Installing Again"
 msgstr "Installation erneut starten"
 
@@ -346,11 +329,11 @@ msgstr "Sprache wählen"
 msgid "Currently active language"
 msgstr "Aktuell eingestellte Sprache"
 
-#: src/Views/PartitioningView.vala:51
+#: src/Views/PartitioningView.vala:48
 msgid "Select Partitions"
 msgstr "Partitionen wählen"
 
-#: src/Views/PartitioningView.vala:56
+#: src/Views/PartitioningView.vala:53
 msgid ""
 "Selecting “Format” will erase <i>all</i> data on the selected partition."
 msgstr ""
@@ -358,12 +341,12 @@ msgstr ""
 "Partition gelöscht."
 
 #. Device is in BIOS mode, so we just require a root partition
-#: src/Views/PartitioningView.vala:65
+#: src/Views/PartitioningView.vala:62
 msgid "You must at least select a <b>Root (/)</b> partition."
 msgstr "Sie müssen zumindest eine <b>Wurzelpartition (/)</b> wählen."
 
 #. Device is in EFI mode, so we also require a boot partition
-#: src/Views/PartitioningView.vala:69
+#: src/Views/PartitioningView.vala:66
 msgid ""
 "You must at least select a <b>Root (/)</b> partition and an optional <b>Boot "
 "(/boot/efi)</b> partition."
@@ -371,27 +354,27 @@ msgstr ""
 "Sie müssen zumindest eine <b>Wurzelpartition (/)</b> und eine optionale "
 "<b>Startpartition (/boot/efi)</b> wählen."
 
-#: src/Views/PartitioningView.vala:80
+#: src/Views/PartitioningView.vala:77
 msgid "It is also recommended to select a <b>Swap</b> partition."
 msgstr "Es wird empfohlen, eine <b>Swap-Partition</b> zu wählen."
 
-#: src/Views/PartitioningView.vala:138
+#: src/Views/PartitioningView.vala:135
 msgid "Modify Partitions…"
 msgstr "Partitionen ändern …"
 
-#: src/Views/PartitioningView.vala:283
+#: src/Views/PartitioningView.vala:285
 msgid "EFI partition has the wrong file system"
 msgstr "Die EFI-Partition hat das falsche Dateisystem"
 
-#: src/Views/PartitioningView.vala:285
+#: src/Views/PartitioningView.vala:287
 msgid "EFI partition is too small"
 msgstr "Die EFI-Partition ist zu klein"
 
-#: src/Views/PartitioningView.vala:288
+#: src/Views/PartitioningView.vala:290
 msgid "Invalid file system for root"
 msgstr "Ungültiges Dateisystem für die Wurzelpartition"
 
-#: src/Views/PartitioningView.vala:290
+#: src/Views/PartitioningView.vala:292
 msgid "Invalid file system for home"
 msgstr "Ungültiges Dateisystem für das Home-Verzeichnis"
 
@@ -408,22 +391,22 @@ msgid "Hide log"
 msgstr "Protokoll ausblenden"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:224
+#: src/Views/ProgressView.vala:222
 msgid "Partitioning Drive"
 msgstr "Laufwerk partionieren"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:229
+#: src/Views/ProgressView.vala:227
 msgid "Extracting Files"
 msgstr "Dateien entpacken"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:234
+#: src/Views/ProgressView.vala:232
 msgid "Configuring the System"
 msgstr "System einrichten"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:239
+#: src/Views/ProgressView.vala:237
 msgid "Finishing the Installation"
 msgstr "Installation abschließen"
 
@@ -521,68 +504,119 @@ msgstr "Entschlüsseln"
 msgid "LUKS volume was decrypted"
 msgstr "LUKS-Laufwerk wurde entschlüsselt"
 
-#: src/Widgets/DiskBar.vala:259
+#: src/Widgets/DiskBar.vala:261
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
 
-#: src/Widgets/DiskBar.vala:260
+#: src/Widgets/DiskBar.vala:262
 #, c-format
 msgid "%s (%s: <b>%s</b>)"
 msgstr "%s (%s: <b>%s</b>)"
 
-#: src/Widgets/PartitionMenu.vala:56
+#: src/Widgets/PartitionMenu.vala:58
 msgid "Use Partition"
 msgstr "Partition wählen"
 
-#: src/Widgets/PartitionMenu.vala:60
+#: src/Widgets/PartitionMenu.vala:62
 msgid "Format"
 msgstr "Formatieren"
 
-#: src/Widgets/PartitionMenu.vala:61
+#: src/Widgets/PartitionMenu.vala:63
 msgid "Delete all data and set up a new file system"
 msgstr "Sämtliche Daten löschen und ein neues Dateisystem anlegen"
 
-#: src/Widgets/PartitionMenu.vala:64
+#: src/Widgets/PartitionMenu.vala:66
 msgid "Use as:"
 msgstr "Verwenden als:"
 
-#: src/Widgets/PartitionMenu.vala:71
+#: src/Widgets/PartitionMenu.vala:73
 msgid "Root (/)"
 msgstr "Wurzel (/)"
 
-#: src/Widgets/PartitionMenu.vala:72
+#: src/Widgets/PartitionMenu.vala:74
 msgid "Home (/home)"
 msgstr "Home (/home)"
 
-#: src/Widgets/PartitionMenu.vala:73
+#: src/Widgets/PartitionMenu.vala:75
 #, c-format
 msgid "Boot (%s)"
 msgstr "Boot (%s)"
 
-#: src/Widgets/PartitionMenu.vala:74
+#: src/Widgets/PartitionMenu.vala:76
 msgid "Swap"
 msgstr "Swap"
 
-#: src/Widgets/PartitionMenu.vala:75
+#: src/Widgets/PartitionMenu.vala:77
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: src/Widgets/PartitionMenu.vala:79
+#: src/Widgets/PartitionMenu.vala:81
 msgid "Custom:"
 msgstr "Benutzerdefiniert:"
 
-#: src/Widgets/PartitionMenu.vala:86
+#: src/Widgets/PartitionMenu.vala:88
 msgid "Filesystem:"
 msgstr "Dateisystem:"
 
-#: src/Widgets/PartitionMenu.vala:98
+#: src/Widgets/PartitionMenu.vala:100
 msgid "Default (ext4)"
 msgstr "Standard (ext4)"
 
-#: src/Widgets/PartitionMenu.vala:261
+#: src/Widgets/PartitionMenu.vala:263
 msgid "Custom value must begin with /"
 msgstr "Eigene Werte müssen mit »/« beginnen"
+
+#~ msgid "Pre-Release Version"
+#~ msgstr "Vorabversion"
+
+#~ msgid ""
+#~ "Only install on devices dedicated for development. <b>You will not be "
+#~ "able to upgrade to a stable release</b>."
+#~ msgstr ""
+#~ "Installieren Sie diese Version nur auf Entwicklungsgeräten. <b>Sie kann "
+#~ "nicht auf eine stabile Version aktualisiert werden</b>."
+
+#~ msgid "Additional Drivers"
+#~ msgstr "Zusätzliche Treiber"
+
+#~ msgid ""
+#~ "Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may "
+#~ "not function properly without additional drivers. Most devices do not "
+#~ "require additional drivers."
+#~ msgstr ""
+#~ "Broadcom®-Wi-Fi-Adapter, NVIDIA®-Grafikkarten und einige virtuelle "
+#~ "Maschinen arbeiten möglicherweise nicht ordnungsgemäß ohne zusätzliche "
+#~ "Treiber. Die meisten Geräte benötigen keine zusätzliche Treiber."
+
+#~ msgid ""
+#~ "Proprietary drivers contain private code that can't be reviewed. Security "
+#~ "and other updates are dependent on the driver vendor."
+#~ msgstr ""
+#~ "Proprietäre Treiber enthalten vertraulichen Code, der nicht überprüft "
+#~ "werden kann. Sicherheit und Aktualisierungen hängen vom Treiberhersteller "
+#~ "ab."
+
+#~ msgid ""
+#~ "An Internet connection is required to install NVIDIA® graphics drivers."
+#~ msgstr ""
+#~ "Zur Installation der NVIDIA®-Treiber wird eine Internet-Verbindung "
+#~ "benötigt."
+
+#~ msgid ""
+#~ "Proprietary drivers can be installed later through System Settings → "
+#~ "System, but an Internet connection will be required for all drivers."
+#~ msgstr ""
+#~ "Proprietäre Treiber können später über Systemeinstellungen → System "
+#~ "installiert werden, allerdings wird für alle Treiber eine Internet-"
+#~ "Verbindung benötigt."
+
+#~ msgid ""
+#~ "Include third-party proprietary drivers when installing. I agree to their "
+#~ "respective licenses and terms of use."
+#~ msgstr ""
+#~ "Auch proprietäre Treiber von dritter Seite installieren. Ich stimme ihren "
+#~ "jeweiligen Lizenzen und Nutzungsbedingungen zu."
 
 #~ msgid ""
 #~ "Encrypt this device's drive if required for added protection, but be sure "

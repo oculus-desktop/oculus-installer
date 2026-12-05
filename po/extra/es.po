@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pantheon-calculator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2024-10-22 00:17+0000\n"
 "Last-Translator: Italo Felipe Capasso Ballesteros <edwood.grant@gmail.com>\n"
 "Language-Team: Spanish <https://l10n.elementary.io/projects/installer/extra/"
@@ -24,101 +24,94 @@ msgstr ""
 msgid "Installer"
 msgstr "Instalador"
 
-#: data/installer.metainfo.xml.in:10 data/io.elementary.installer.desktop.in:3
-msgid "Install elementary OS"
-msgstr "Instala elementary OS"
+#: data/installer.metainfo.xml.in:10
+#: data/com.oculusdesktop.installer.desktop.in:2
+msgid "Install Oculus Desktop"
+msgstr ""
 
 #: data/installer.metainfo.xml.in:12
-msgid "Step by step installer for elementary OS itself."
-msgstr "Instalador paso a paso para elementary OS."
-
-#: data/installer.metainfo.xml.in:53
-msgid "elementary, Inc."
-msgstr "elementary, Inc."
-
-#: data/installer.metainfo.xml.in:61 data/installer.metainfo.xml.in:73
-#: data/installer.metainfo.xml.in:88 data/installer.metainfo.xml.in:102
-#: data/installer.metainfo.xml.in:127 data/installer.metainfo.xml.in:141
-#: data/installer.metainfo.xml.in:155 data/installer.metainfo.xml.in:169
-#: data/installer.metainfo.xml.in:180
-msgid "Improvements:"
-msgstr "Mejoras:"
-
-#: data/installer.metainfo.xml.in:63 data/installer.metainfo.xml.in:76
-#: data/installer.metainfo.xml.in:90 data/installer.metainfo.xml.in:109
-#: data/installer.metainfo.xml.in:130 data/installer.metainfo.xml.in:144
-#: data/installer.metainfo.xml.in:157 data/installer.metainfo.xml.in:173
-#: data/installer.metainfo.xml.in:185
-msgid "Updated translations"
-msgstr "Traducciones actualizadas"
-
-#: data/installer.metainfo.xml.in:75 data/installer.metainfo.xml.in:108
-msgid "Improve screen reader support"
-msgstr "Se mejoró el soporte para lectores de pantalla"
-
-#: data/installer.metainfo.xml.in:104
 msgid ""
-"Sort language variants alphabetically and automatically select main variant "
-"by default"
+"Step by step installer for Oculus Desktop. It deploys the Oculus Desktop "
+"bootc image to your disk, with optional LUKS2 disk encryption, and the "
+"system keeps updating from the Oculus Desktop image registry afterwards."
 msgstr ""
-"Ahora se organizan las variantes de lenguaje de forma alfabética, y se "
-"selecciona automáticamente la variante por defecto"
 
-#: data/installer.metainfo.xml.in:105
-msgid "Provide more feedback for invalid values when doing a custom install"
+#: data/installer.metainfo.xml.in:13
+msgid "Based on upstream work by elementary, Inc."
 msgstr ""
-"Se ofrece una mejor retroalimentación de valores incorrectos cuando se "
-"realiza una instalación personalizada"
 
-#: data/installer.metainfo.xml.in:106
-msgid "Battery warning is sent as a notification instead of an infobar"
-msgstr ""
-"Las advertencias de batería se envían como notificaciones en vez de una "
-"barra de información"
-
-#: data/installer.metainfo.xml.in:107
-msgid "Update post-install driver installation instructions"
-msgstr ""
-"Se actualizaron las instrucciones de controladores al terminar la instalación"
-
-#: data/installer.metainfo.xml.in:129
-msgid "Keyboard layout preview is now in a resizable window"
-msgstr ""
-"La vista previa de la distribución del teclado es ahora una ventana "
-"redimensionable"
-
-#: data/installer.metainfo.xml.in:143
-msgid "Swipe to navigate back"
-msgstr "Se puede desplazar con los dedos para navegar hacia atrás"
-
-#: data/installer.metainfo.xml.in:171
-msgid "Use large icons in views"
-msgstr "Se usan iconos grandes en las vistas"
-
-#: data/installer.metainfo.xml.in:172
-msgid "Add a custom icon for Before Installing view"
-msgstr "Se agregó un icono personalizado para la sección «Antes de instalar»"
-
-#: data/installer.metainfo.xml.in:182
-msgid "Show an infobar on battery instead of switching to a different page"
-msgstr ""
-"Ahora se muestra información de la batería en la barra de encabezado en vez "
-"de mostrarlo en una página diferente"
-
-#: data/installer.metainfo.xml.in:183
-msgid "Show all system requirements warnings on a single page"
-msgstr ""
-"Ahora se muestran todos los requerimientos del sistema en una sola página"
-
-#: data/installer.metainfo.xml.in:184
-msgid "Warn about installing developer builds"
-msgstr ""
-"Ahora se muestra una advertencia sobre las versiones de desarrollo y "
-"preliminares"
-
-#: data/io.elementary.installer.desktop.in:4
+#: data/com.oculusdesktop.installer.desktop.in:3
 msgid "Install the system"
 msgstr "Instalar el sistema"
+
+#~ msgid "Install elementary OS"
+#~ msgstr "Instala elementary OS"
+
+#~ msgid "Step by step installer for elementary OS itself."
+#~ msgstr "Instalador paso a paso para elementary OS."
+
+#~ msgid "elementary, Inc."
+#~ msgstr "elementary, Inc."
+
+#~ msgid "Improvements:"
+#~ msgstr "Mejoras:"
+
+#~ msgid "Updated translations"
+#~ msgstr "Traducciones actualizadas"
+
+#~ msgid "Improve screen reader support"
+#~ msgstr "Se mejoró el soporte para lectores de pantalla"
+
+#~ msgid ""
+#~ "Sort language variants alphabetically and automatically select main "
+#~ "variant by default"
+#~ msgstr ""
+#~ "Ahora se organizan las variantes de lenguaje de forma alfabética, y se "
+#~ "selecciona automáticamente la variante por defecto"
+
+#~ msgid "Provide more feedback for invalid values when doing a custom install"
+#~ msgstr ""
+#~ "Se ofrece una mejor retroalimentación de valores incorrectos cuando se "
+#~ "realiza una instalación personalizada"
+
+#~ msgid "Battery warning is sent as a notification instead of an infobar"
+#~ msgstr ""
+#~ "Las advertencias de batería se envían como notificaciones en vez de una "
+#~ "barra de información"
+
+#~ msgid "Update post-install driver installation instructions"
+#~ msgstr ""
+#~ "Se actualizaron las instrucciones de controladores al terminar la "
+#~ "instalación"
+
+#~ msgid "Keyboard layout preview is now in a resizable window"
+#~ msgstr ""
+#~ "La vista previa de la distribución del teclado es ahora una ventana "
+#~ "redimensionable"
+
+#~ msgid "Swipe to navigate back"
+#~ msgstr "Se puede desplazar con los dedos para navegar hacia atrás"
+
+#~ msgid "Use large icons in views"
+#~ msgstr "Se usan iconos grandes en las vistas"
+
+#~ msgid "Add a custom icon for Before Installing view"
+#~ msgstr ""
+#~ "Se agregó un icono personalizado para la sección «Antes de instalar»"
+
+#~ msgid "Show an infobar on battery instead of switching to a different page"
+#~ msgstr ""
+#~ "Ahora se muestra información de la batería en la barra de encabezado en "
+#~ "vez de mostrarlo en una página diferente"
+
+#~ msgid "Show all system requirements warnings on a single page"
+#~ msgstr ""
+#~ "Ahora se muestran todos los requerimientos del sistema en una sola página"
+
+#~ msgid "Warn about installing developer builds"
+#~ msgstr ""
+#~ "Ahora se muestra una advertencia sobre las versiones de desarrollo y "
+#~ "preliminares"
 
 #~ msgid "system-os-installer"
 #~ msgstr "system-os-installer"

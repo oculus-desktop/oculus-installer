@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2022-04-20 09:24+0000\n"
 "Last-Translator: David Hewitt <davidmhewitt@gmail.com>\n"
 "Language-Team: Italian <https://l10n.elementary.io/projects/installer/"
@@ -15,20 +15,20 @@ msgstr ""
 "X-Generator: Weblate 4.4.2\n"
 "X-Launchpad-Export-Date: 2016-09-27 06:40+0000\n"
 
-#: src/Application.vala:54
+#: src/Application.vala:73
 msgid "Connect to a Power Source"
 msgstr "Connettiti a una fonte di alimentazione"
 
-#: src/Application.vala:55
+#: src/Application.vala:74
 msgid "Installation will not succeed if this device loses power."
 msgstr ""
 
-#: src/Application.vala:68
+#: src/Application.vala:121
 #, c-format
 msgid "Install %s"
 msgstr "Installa %s"
 
-#: src/Application.vala:76
+#: src/Application.vala:136
 msgid "operating system is being installed"
 msgstr ""
 
@@ -40,7 +40,7 @@ msgstr "Arresto della Modalità Test"
 msgid "Test mode reboot"
 msgstr "Riavvio della Modalità Test"
 
-#: src/Utils.vala:74
+#: src/Utils.vala:79
 msgid "Test mode switch user"
 msgstr "Cambio utente della Modalità Test"
 
@@ -63,56 +63,44 @@ msgstr "Annulla l'installazione"
 
 #: src/Views/CheckView.vala:48
 #, fuzzy
-#| msgid "Try Installing Again"
 msgid "Before Installing"
 msgstr "Prova a installare nuovamente"
 
 #: src/Views/CheckView.vala:55
-msgid "Pre-Release Version"
-msgstr ""
-
-#: src/Views/CheckView.vala:56
-msgid ""
-"Only install on devices dedicated for development. <b>You will not be able "
-"to upgrade to a stable release</b>."
-msgstr ""
-
-#: src/Views/CheckView.vala:61
 msgid "Virtual Machine"
 msgstr ""
 
-#: src/Views/CheckView.vala:62
+#: src/Views/CheckView.vala:56
 #, c-format
 msgid "Some parts of %s may run slowly, freeze, or not function properly."
 msgstr ""
 
-#: src/Views/CheckView.vala:67
+#: src/Views/CheckView.vala:61
 msgid "Your Device May Be Too Slow"
 msgstr "Il tuo dispositivo potrebbe essere troppo lento"
 
-#: src/Views/CheckView.vala:68
+#: src/Views/CheckView.vala:62
 msgid "This may cause it to run slowly or freeze."
 msgstr ""
 
-#: src/Views/CheckView.vala:86
+#: src/Views/CheckView.vala:80
 #, fuzzy
-#| msgid "Install %s"
 msgid "Install Anyway"
 msgstr "Installa %s"
 
-#: src/Views/CheckView.vala:230
+#: src/Views/CheckView.vala:212
 msgid "Recommended:"
 msgstr "Raccomandato:"
 
-#: src/Views/CheckView.vala:236
+#: src/Views/CheckView.vala:218
 msgid "Your Device:"
 msgstr "Il tuo dispositivo:"
 
-#: src/Views/CheckView.vala:242 src/Views/CheckView.vala:246
+#: src/Views/CheckView.vala:224 src/Views/CheckView.vala:228
 msgid "Processor:"
 msgstr "Processore:"
 
-#: src/Views/CheckView.vala:258 src/Views/CheckView.vala:262
+#: src/Views/CheckView.vala:240 src/Views/CheckView.vala:244
 msgid "Memory:"
 msgstr "Memoria:"
 
@@ -120,7 +108,7 @@ msgstr "Memoria:"
 msgid "Select a Drive"
 msgstr "Seleziona un supporto"
 
-#: src/Views/DiskView.vala:51
+#: src/Views/DiskView.vala:52
 msgid ""
 "This will erase all data on the selected drive. If you have not backed your "
 "data up, you can cancel the installation and use Demo Mode."
@@ -129,75 +117,75 @@ msgstr ""
 "backup dei tuoi dati, puoi annullare l'installazione e usare la Modalità "
 "Demo."
 
-#: src/Views/DiskView.vala:71 src/Views/PartitioningView.vala:112
+#: src/Views/DiskView.vala:53
+#, fuzzy
+msgid ""
+"This will erase all data on the selected drive. If you have not backed your "
+"data up, you can cancel the installation."
+msgstr ""
+"Questo cancellerà tutti i dati sull'unità selezionata. Se non hai fatto un "
+"backup dei tuoi dati, puoi annullare l'installazione e usare la Modalità "
+"Demo."
+
+#: src/Views/DiskView.vala:73 src/Views/PartitioningView.vala:109
 msgid "Getting the current configuration…"
 msgstr "Rilevando la configurazione corrente…"
 
-#: src/Views/DiskView.vala:96 src/Views/PartitioningView.vala:145
+#: src/Views/DiskView.vala:98 src/Views/PartitioningView.vala:142
 #: src/Views/TryInstallView.vala:83
 msgid "Next"
 msgstr "Successivo"
 
-#: src/Views/DriversView.vala:24
+#: src/Views/ConfirmView.vala:24
 #, fuzzy
-#| msgid "Partitioning Drive"
-msgid "Additional Drivers"
-msgstr "Partizionando il disco"
+msgid "Ready to Install"
+msgstr "Prova o installa"
 
-#: src/Views/DriversView.vala:28
+#: src/Views/ConfirmView.vala:28
+#, c-format
+msgid "%s will be installed and set up the first time you start your device."
+msgstr ""
+
+#: src/Views/ConfirmView.vala:35
 msgid ""
-"Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may "
-"not function properly without additional drivers. Most devices do not "
-"require additional drivers."
+"The selected drive will be erased. Back up anything you want to keep before "
+"continuing."
 msgstr ""
 
-#: src/Views/DriversView.vala:35
+#: src/Views/ConfirmView.vala:41
+#, c-format
 msgid ""
-"Proprietary drivers contain private code that can't be reviewed. Security "
-"and other updates are dependent on the driver vendor."
+"%s is downloaded while it installs, so an internet connection is required. "
+"After that, system updates come from the same image registry."
 msgstr ""
 
-#: src/Views/DriversView.vala:41
-msgid "An Internet connection is required to install NVIDIA® graphics drivers."
-msgstr ""
-
-#: src/Views/DriversView.vala:47
+#: src/Views/ConfirmView.vala:47
 msgid ""
-"Proprietary drivers can be installed later through System Settings → System, "
-"but an Internet connection will be required for all drivers."
+"You will create your user account the first time you start the installed "
+"system."
 msgstr ""
 
-#: src/Views/DriversView.vala:52
-msgid ""
-"Include third-party proprietary drivers when installing. I agree to their "
-"respective licenses and terms of use."
-msgstr ""
-
-#: src/Views/DriversView.vala:75 src/Views/KeyboardLayoutView.vala:54
-#: src/Views/PartitioningView.vala:141 src/Views/TryInstallView.vala:79
+#: src/Views/ConfirmView.vala:66 src/Views/KeyboardLayoutView.vala:54
+#: src/Views/PartitioningView.vala:138 src/Views/TryInstallView.vala:79
 msgid "Back"
 msgstr "Indietro"
 
-#: src/Views/DriversView.vala:79
+#: src/Views/ConfirmView.vala:70
 msgid "Erase and Install"
 msgstr "Cancella e installa"
 
 #: src/Views/EncryptView.vala:27
 #, fuzzy
-#| msgid "Don't Encrypt"
 msgid "Don’t Encrypt"
 msgstr "Non crittografare"
 
 #: src/Views/EncryptView.vala:53
 #, fuzzy
-#| msgid "Drive Encryption"
 msgid "Enable Drive Encryption"
 msgstr "Crittografia del disco"
 
 #: src/Views/EncryptView.vala:58
 #, fuzzy
-#| msgid ""
-#| "Data will be protected from others with physical access to this device."
 msgid ""
 "Data will only be protected from others with physical access to this device "
 "when it is shut down."
@@ -207,9 +195,6 @@ msgstr ""
 
 #: src/Views/EncryptView.vala:64
 #, fuzzy
-#| msgid ""
-#| "The encryption password will be required each time this device is turned "
-#| "on. Store it somewhere safe."
 msgid ""
 "The encryption password will be required each time this device is turned on. "
 "If you forget it, <b>you will not be able to recover data.</b>"
@@ -225,16 +210,11 @@ msgstr ""
 
 #: src/Views/EncryptView.vala:89
 #, fuzzy
-#| msgid "Choose Encryption Password"
 msgid "Encryption Password"
 msgstr "Scegli la password di crittografia"
 
 #: src/Views/EncryptView.vala:91
 #, fuzzy
-#| msgid ""
-#| "If you forget the encryption password, <b>you will not be able to recover "
-#| "data.</b> This is a unique password for this device, not the password for "
-#| "your user account."
 msgid ""
 "A unique password for this device, not the password for your user account."
 msgstr ""
@@ -248,25 +228,21 @@ msgstr "Conferma la password"
 
 #: src/Views/EncryptView.vala:129
 #, fuzzy
-#| msgid "Choose Encryption Password"
 msgid "Set Encryption Password"
 msgstr "Scegli la password di crittografia"
 
 #: src/Views/EncryptView.vala:204
 #, fuzzy
-#| msgid "Set Password"
 msgid "Acceptable password"
 msgstr "Imposta password"
 
 #: src/Views/EncryptView.vala:206
 #, fuzzy
-#| msgid "Choose Password"
 msgid "Good password"
 msgstr "Scegli password"
 
 #: src/Views/EncryptView.vala:208
 #, fuzzy
-#| msgid "Set Password"
 msgid "Great password"
 msgstr "Imposta password"
 
@@ -276,7 +252,6 @@ msgstr "Le password non coincidono"
 
 #: src/Views/EncryptView.vala:235
 #, fuzzy
-#| msgid "Passwords do not match"
 msgid "Passwords match"
 msgstr "Le password non coincidono"
 
@@ -286,9 +261,6 @@ msgstr "Impossibile installare"
 
 #: src/Views/ErrorView.vala:35
 #, fuzzy, c-format
-#| msgid ""
-#| "Installing %s failed, possibly due to a hardware error. Your device may "
-#| "not restart properly. You can try the following:"
 msgid ""
 "Installing %s failed, possibly due to a hardware error. The device may not "
 "restart properly. You can try the following:"
@@ -299,19 +271,16 @@ msgstr ""
 
 #: src/Views/ErrorView.vala:45
 #, fuzzy
-#| msgid "• Try the installation again"
 msgid "Try the installation again"
 msgstr "• Provare ad eseguire nuovamente l'installazione"
 
 #: src/Views/ErrorView.vala:55
 #, fuzzy
-#| msgid "• Use Demo Mode and try to manually recover"
 msgid "Use Demo Mode and try to manually recover"
 msgstr "• Usare la Modalità Demo e provare a recuperare manualmente"
 
 #: src/Views/ErrorView.vala:64
 #, fuzzy
-#| msgid "• Restart your device to boot from another drive"
 msgid "Restart the device and boot from another drive"
 msgstr "• Riavviare il tuo dispositivo per l'avvio da un'altra unità"
 
@@ -319,15 +288,15 @@ msgstr "• Riavviare il tuo dispositivo per l'avvio da un'altra unità"
 msgid "Details"
 msgstr "Dettagli"
 
-#: src/Views/ErrorView.vala:114 src/Views/SuccessView.vala:61
+#: src/Views/ErrorView.vala:117 src/Views/SuccessView.vala:61
 msgid "Restart Device"
 msgstr "Riavvia il dispositivo"
 
-#: src/Views/ErrorView.vala:116 src/Views/TryInstallView.vala:36
+#: src/Views/ErrorView.vala:119 src/Views/TryInstallView.vala:36
 msgid "Try Demo Mode"
 msgstr "Prova la Modalità Demo"
 
-#: src/Views/ErrorView.vala:118
+#: src/Views/ErrorView.vala:121
 msgid "Try Installing Again"
 msgstr "Prova a installare nuovamente"
 
@@ -337,7 +306,6 @@ msgstr "Lingua di inserimento"
 
 #: src/Views/KeyboardLayoutView.vala:32
 #, fuzzy
-#| msgid "Keyboard Layout"
 msgid "Select Keyboard Layout"
 msgstr "Disposizione della tastiera"
 
@@ -365,17 +333,13 @@ msgstr "Seleziona una lingua"
 msgid "Currently active language"
 msgstr "Lingua attualmente in uso"
 
-#: src/Views/PartitioningView.vala:51
+#: src/Views/PartitioningView.vala:48
 #, fuzzy
-#| msgid "Use partition:"
 msgid "Select Partitions"
 msgstr "Usa partizione:"
 
-#: src/Views/PartitioningView.vala:56
+#: src/Views/PartitioningView.vala:53
 #, fuzzy
-#| msgid ""
-#| "Select which partitions to use across all drives. <b>Selecting \"Format\" "
-#| "will erase ALL data on the selected partition.</b>"
 msgid ""
 "Selecting “Format” will erase <i>all</i> data on the selected partition."
 msgstr ""
@@ -383,16 +347,13 @@ msgstr ""
 "\"Formatta\" cancellerà TUTTI i dati sul dispositivo selezionato.</b>"
 
 #. Device is in BIOS mode, so we just require a root partition
-#: src/Views/PartitioningView.vala:65
+#: src/Views/PartitioningView.vala:62
 msgid "You must at least select a <b>Root (/)</b> partition."
 msgstr "Devi selezionare almeno una partizione <b>Root (/)</b>."
 
 #. Device is in EFI mode, so we also require a boot partition
-#: src/Views/PartitioningView.vala:69
+#: src/Views/PartitioningView.vala:66
 #, fuzzy
-#| msgid ""
-#| "You must at least select a <b>Root (/)</b> partition and a <b>Boot (/boot/"
-#| "efi)</b> partition."
 msgid ""
 "You must at least select a <b>Root (/)</b> partition and an optional <b>Boot "
 "(/boot/efi)</b> partition."
@@ -400,27 +361,27 @@ msgstr ""
 "Devi selezionare almeno una partizione <b>Root (/)</b> e una partizione "
 "<b>Boot (/boot/efi)</b>."
 
-#: src/Views/PartitioningView.vala:80
+#: src/Views/PartitioningView.vala:77
 msgid "It is also recommended to select a <b>Swap</b> partition."
 msgstr "Si consiglia inoltre di selezionare una partizione di <b>Swap</b>."
 
-#: src/Views/PartitioningView.vala:138
+#: src/Views/PartitioningView.vala:135
 msgid "Modify Partitions…"
 msgstr "Modifica partizioni…"
 
-#: src/Views/PartitioningView.vala:283
+#: src/Views/PartitioningView.vala:285
 msgid "EFI partition has the wrong file system"
 msgstr "La partizione EFI ha un file system incorretto"
 
-#: src/Views/PartitioningView.vala:285
+#: src/Views/PartitioningView.vala:287
 msgid "EFI partition is too small"
 msgstr "La partizione EFI è troppo piccola"
 
-#: src/Views/PartitioningView.vala:288
+#: src/Views/PartitioningView.vala:290
 msgid "Invalid file system for root"
 msgstr "Il file system per la root è invalido"
 
-#: src/Views/PartitioningView.vala:290
+#: src/Views/PartitioningView.vala:292
 msgid "Invalid file system for home"
 msgstr "Il file system per la directory home è invalido"
 
@@ -430,7 +391,6 @@ msgstr ""
 
 #: src/Views/ProgressView.vala:90
 #, fuzzy
-#| msgid "Try Installing Again"
 msgid "Installing"
 msgstr "Prova a installare nuovamente"
 
@@ -439,22 +399,22 @@ msgid "Hide log"
 msgstr ""
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:224
+#: src/Views/ProgressView.vala:222
 msgid "Partitioning Drive"
 msgstr "Partizionando il disco"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:229
+#: src/Views/ProgressView.vala:227
 msgid "Extracting Files"
 msgstr "Estraendo i file"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:234
+#: src/Views/ProgressView.vala:232
 msgid "Configuring the System"
 msgstr "Configurando il sistema"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:239
+#: src/Views/ProgressView.vala:237
 msgid "Finishing the Installation"
 msgstr "Ultimando l'installazione"
 
@@ -473,7 +433,6 @@ msgstr ""
 
 #: src/Views/TryInstallView.vala:44
 #, fuzzy
-#| msgid "Erase and Install"
 msgid "Erase Disk and Install"
 msgstr "Cancella e installa"
 
@@ -484,7 +443,6 @@ msgstr "Cancella tutto e installa una copia nuova di %s."
 
 #: src/Views/TryInstallView.vala:52
 #, fuzzy
-#| msgid "Custom (Advanced)"
 msgid "Custom Install (Advanced)"
 msgstr "Personalizzata (avanzata)"
 
@@ -498,7 +456,6 @@ msgstr ""
 
 #: src/Views/TryInstallView.vala:107
 #, fuzzy
-#| msgid "Could Not Install"
 msgid "Custom Install"
 msgstr "Impossibile installare"
 
@@ -558,72 +515,75 @@ msgstr "Decodifica"
 msgid "LUKS volume was decrypted"
 msgstr "Il volume LUKS è stato decodificato"
 
-#: src/Widgets/DiskBar.vala:259
+#: src/Widgets/DiskBar.vala:261
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
 
-#: src/Widgets/DiskBar.vala:260
+#: src/Widgets/DiskBar.vala:262
 #, c-format
 msgid "%s (%s: <b>%s</b>)"
 msgstr "%s (%s: <b>%s</b>)"
 
-#: src/Widgets/PartitionMenu.vala:56
+#: src/Widgets/PartitionMenu.vala:58
 #, fuzzy
-#| msgid "Use partition:"
 msgid "Use Partition"
 msgstr "Usa partizione:"
 
-#: src/Widgets/PartitionMenu.vala:60
+#: src/Widgets/PartitionMenu.vala:62
 #, fuzzy
-#| msgid "Format:"
 msgid "Format"
 msgstr "Formato:"
 
-#: src/Widgets/PartitionMenu.vala:61
+#: src/Widgets/PartitionMenu.vala:63
 msgid "Delete all data and set up a new file system"
 msgstr ""
 
-#: src/Widgets/PartitionMenu.vala:64
+#: src/Widgets/PartitionMenu.vala:66
 msgid "Use as:"
 msgstr "Usa come:"
 
-#: src/Widgets/PartitionMenu.vala:71
+#: src/Widgets/PartitionMenu.vala:73
 msgid "Root (/)"
 msgstr "Root (/)"
 
-#: src/Widgets/PartitionMenu.vala:72
+#: src/Widgets/PartitionMenu.vala:74
 msgid "Home (/home)"
 msgstr "Cartella personale (/home)"
 
-#: src/Widgets/PartitionMenu.vala:73
+#: src/Widgets/PartitionMenu.vala:75
 #, c-format
 msgid "Boot (%s)"
 msgstr "Avvio (%s)"
 
-#: src/Widgets/PartitionMenu.vala:74
+#: src/Widgets/PartitionMenu.vala:76
 msgid "Swap"
 msgstr "Swap"
 
-#: src/Widgets/PartitionMenu.vala:75
+#: src/Widgets/PartitionMenu.vala:77
 msgid "Custom"
 msgstr "Personalizzato"
 
-#: src/Widgets/PartitionMenu.vala:79
+#: src/Widgets/PartitionMenu.vala:81
 msgid "Custom:"
 msgstr "Personalizzato:"
 
-#: src/Widgets/PartitionMenu.vala:86
+#: src/Widgets/PartitionMenu.vala:88
 msgid "Filesystem:"
 msgstr "Filesystem:"
 
-#: src/Widgets/PartitionMenu.vala:98
+#: src/Widgets/PartitionMenu.vala:100
 msgid "Default (ext4)"
 msgstr "Predefinito (ext4)"
 
-#: src/Widgets/PartitionMenu.vala:261
+#: src/Widgets/PartitionMenu.vala:263
 msgid "Custom value must begin with /"
 msgstr ""
+
+#, fuzzy
+#~| msgid "Partitioning Drive"
+#~ msgid "Additional Drivers"
+#~ msgstr "Partizionando il disco"
 
 #~ msgid "Choose Encryption Password"
 #~ msgstr "Scegli la password di crittografia"

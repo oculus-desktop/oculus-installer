@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2022-08-07 18:13+0000\n"
 "Last-Translator: Jung-Kyu Park <bagjunggyu@gmail.com>\n"
 "Language-Team: Korean <https://l10n.elementary.io/projects/installer/"
@@ -15,22 +15,21 @@ msgstr ""
 "X-Generator: Weblate 4.4.2\n"
 "X-Launchpad-Export-Date: 2016-09-27 06:40+0000\n"
 
-#: src/Application.vala:54
+#: src/Application.vala:73
 msgid "Connect to a Power Source"
 msgstr "전원에 연결하세요"
 
-#: src/Application.vala:55
+#: src/Application.vala:74
 msgid "Installation will not succeed if this device loses power."
 msgstr ""
 
-#: src/Application.vala:68
+#: src/Application.vala:121
 #, c-format
 msgid "Install %s"
 msgstr "%s 설치합니다"
 
-#: src/Application.vala:76
+#: src/Application.vala:136
 #, fuzzy
-#| msgid "%s has been installed"
 msgid "operating system is being installed"
 msgstr "%s 설치를 마쳤습니다"
 
@@ -42,7 +41,7 @@ msgstr "테스트 모드 끄기"
 msgid "Test mode reboot"
 msgstr "테스트 모드로 다시 시작하기"
 
-#: src/Utils.vala:74
+#: src/Utils.vala:79
 msgid "Test mode switch user"
 msgstr "테스트 모드 사용자 전환"
 
@@ -65,56 +64,44 @@ msgstr "설치 취소"
 
 #: src/Views/CheckView.vala:48
 #, fuzzy
-#| msgid "Try Installing Again"
 msgid "Before Installing"
 msgstr "다시 설치해 보기"
 
 #: src/Views/CheckView.vala:55
-msgid "Pre-Release Version"
-msgstr ""
-
-#: src/Views/CheckView.vala:56
-msgid ""
-"Only install on devices dedicated for development. <b>You will not be able "
-"to upgrade to a stable release</b>."
-msgstr ""
-
-#: src/Views/CheckView.vala:61
 msgid "Virtual Machine"
 msgstr "가상 머신"
 
-#: src/Views/CheckView.vala:62
+#: src/Views/CheckView.vala:56
 #, c-format
 msgid "Some parts of %s may run slowly, freeze, or not function properly."
 msgstr ""
 
-#: src/Views/CheckView.vala:67
+#: src/Views/CheckView.vala:61
 msgid "Your Device May Be Too Slow"
 msgstr "컴퓨터가 꽤 느려질 수 있습니다"
 
-#: src/Views/CheckView.vala:68
+#: src/Views/CheckView.vala:62
 msgid "This may cause it to run slowly or freeze."
 msgstr ""
 
-#: src/Views/CheckView.vala:86
+#: src/Views/CheckView.vala:80
 #, fuzzy
-#| msgid "Install %s"
 msgid "Install Anyway"
 msgstr "%s 설치합니다"
 
-#: src/Views/CheckView.vala:230
+#: src/Views/CheckView.vala:212
 msgid "Recommended:"
 msgstr "권장 사양:"
 
-#: src/Views/CheckView.vala:236
+#: src/Views/CheckView.vala:218
 msgid "Your Device:"
 msgstr "여러분의 컴퓨터:"
 
-#: src/Views/CheckView.vala:242 src/Views/CheckView.vala:246
+#: src/Views/CheckView.vala:224 src/Views/CheckView.vala:228
 msgid "Processor:"
 msgstr "프로세서:"
 
-#: src/Views/CheckView.vala:258 src/Views/CheckView.vala:262
+#: src/Views/CheckView.vala:240 src/Views/CheckView.vala:244
 msgid "Memory:"
 msgstr "메모리:"
 
@@ -122,7 +109,7 @@ msgstr "메모리:"
 msgid "Select a Drive"
 msgstr "드라이브 선택"
 
-#: src/Views/DiskView.vala:51
+#: src/Views/DiskView.vala:52
 msgid ""
 "This will erase all data on the selected drive. If you have not backed your "
 "data up, you can cancel the installation and use Demo Mode."
@@ -130,56 +117,59 @@ msgstr ""
 "이 작업은 해당 드라이브의 모든 데이터를 지우게 됩니다. 데이터를 백업하지 않으"
 "셨다면, 설치를 취소하고 데모 모드로 사용해 보실 수 있습니다."
 
-#: src/Views/DiskView.vala:71 src/Views/PartitioningView.vala:112
+#: src/Views/DiskView.vala:53
+#, fuzzy
+msgid ""
+"This will erase all data on the selected drive. If you have not backed your "
+"data up, you can cancel the installation."
+msgstr ""
+"이 작업은 해당 드라이브의 모든 데이터를 지우게 됩니다. 데이터를 백업하지 않으"
+"셨다면, 설치를 취소하고 데모 모드로 사용해 보실 수 있습니다."
+
+#: src/Views/DiskView.vala:73 src/Views/PartitioningView.vala:109
 msgid "Getting the current configuration…"
 msgstr "현재 설정을 가져오고 있습니다…"
 
-#: src/Views/DiskView.vala:96 src/Views/PartitioningView.vala:145
+#: src/Views/DiskView.vala:98 src/Views/PartitioningView.vala:142
 #: src/Views/TryInstallView.vala:83
 msgid "Next"
 msgstr "다음"
 
-#: src/Views/DriversView.vala:24
+#: src/Views/ConfirmView.vala:24
 #, fuzzy
-#| msgid "Partitioning Drive"
-msgid "Additional Drivers"
-msgstr "드라이브 파티션 나누기"
+msgid "Ready to Install"
+msgstr "체험 또는 설치"
 
-#: src/Views/DriversView.vala:28
+#: src/Views/ConfirmView.vala:28
+#, c-format
+msgid "%s will be installed and set up the first time you start your device."
+msgstr ""
+
+#: src/Views/ConfirmView.vala:35
 msgid ""
-"Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may "
-"not function properly without additional drivers. Most devices do not "
-"require additional drivers."
+"The selected drive will be erased. Back up anything you want to keep before "
+"continuing."
 msgstr ""
 
-#: src/Views/DriversView.vala:35
+#: src/Views/ConfirmView.vala:41
+#, c-format
 msgid ""
-"Proprietary drivers contain private code that can't be reviewed. Security "
-"and other updates are dependent on the driver vendor."
+"%s is downloaded while it installs, so an internet connection is required. "
+"After that, system updates come from the same image registry."
 msgstr ""
 
-#: src/Views/DriversView.vala:41
-msgid "An Internet connection is required to install NVIDIA® graphics drivers."
-msgstr ""
-
-#: src/Views/DriversView.vala:47
+#: src/Views/ConfirmView.vala:47
 msgid ""
-"Proprietary drivers can be installed later through System Settings → System, "
-"but an Internet connection will be required for all drivers."
+"You will create your user account the first time you start the installed "
+"system."
 msgstr ""
 
-#: src/Views/DriversView.vala:52
-msgid ""
-"Include third-party proprietary drivers when installing. I agree to their "
-"respective licenses and terms of use."
-msgstr ""
-
-#: src/Views/DriversView.vala:75 src/Views/KeyboardLayoutView.vala:54
-#: src/Views/PartitioningView.vala:141 src/Views/TryInstallView.vala:79
+#: src/Views/ConfirmView.vala:66 src/Views/KeyboardLayoutView.vala:54
+#: src/Views/PartitioningView.vala:138 src/Views/TryInstallView.vala:79
 msgid "Back"
 msgstr "뒤로"
 
-#: src/Views/DriversView.vala:79
+#: src/Views/ConfirmView.vala:70
 msgid "Erase and Install"
 msgstr "디스크를 지우고 설치하기"
 
@@ -201,9 +191,6 @@ msgstr ""
 
 #: src/Views/EncryptView.vala:64
 #, fuzzy
-#| msgid ""
-#| "The encryption password will be required each time this device is turned "
-#| "on. Store it somewhere safe."
 msgid ""
 "The encryption password will be required each time this device is turned on. "
 "If you forget it, <b>you will not be able to recover data.</b>"
@@ -220,16 +207,11 @@ msgstr ""
 
 #: src/Views/EncryptView.vala:89
 #, fuzzy
-#| msgid "Set Encryption Password"
 msgid "Encryption Password"
 msgstr "암호화 비밀번호 설정"
 
 #: src/Views/EncryptView.vala:91
 #, fuzzy
-#| msgid ""
-#| "If you forget the encryption password, <b>you will not be able to recover "
-#| "data.</b> This is a unique password for this device, not the password for "
-#| "your user account."
 msgid ""
 "A unique password for this device, not the password for your user account."
 msgstr ""
@@ -247,19 +229,16 @@ msgstr "암호화 비밀번호 설정"
 
 #: src/Views/EncryptView.vala:204
 #, fuzzy
-#| msgid "Set Password"
 msgid "Acceptable password"
 msgstr "비밀번호 설정"
 
 #: src/Views/EncryptView.vala:206
 #, fuzzy
-#| msgid "Choose Password"
 msgid "Good password"
 msgstr "비밀번호 만들기"
 
 #: src/Views/EncryptView.vala:208
 #, fuzzy
-#| msgid "Set Password"
 msgid "Great password"
 msgstr "비밀번호 설정"
 
@@ -269,7 +248,6 @@ msgstr "비밀번호가 맞지 않습니다"
 
 #: src/Views/EncryptView.vala:235
 #, fuzzy
-#| msgid "Passwords do not match"
 msgid "Passwords match"
 msgstr "비밀번호가 맞지 않습니다"
 
@@ -302,15 +280,15 @@ msgstr "다른 드라이브에서 컴퓨터를 다시 시작해 보기"
 msgid "Details"
 msgstr "세부 정보"
 
-#: src/Views/ErrorView.vala:114 src/Views/SuccessView.vala:61
+#: src/Views/ErrorView.vala:117 src/Views/SuccessView.vala:61
 msgid "Restart Device"
 msgstr "컴퓨터를 다시 시작하기"
 
-#: src/Views/ErrorView.vala:116 src/Views/TryInstallView.vala:36
+#: src/Views/ErrorView.vala:119 src/Views/TryInstallView.vala:36
 msgid "Try Demo Mode"
 msgstr "데모 모드로 들어가 보기"
 
-#: src/Views/ErrorView.vala:118
+#: src/Views/ErrorView.vala:121
 msgid "Try Installing Again"
 msgstr "다시 설치해 보기"
 
@@ -346,17 +324,13 @@ msgstr "언어 선택"
 msgid "Currently active language"
 msgstr "지금 사용 중인 언어"
 
-#: src/Views/PartitioningView.vala:51
+#: src/Views/PartitioningView.vala:48
 #, fuzzy
-#| msgid "Use Partition"
 msgid "Select Partitions"
 msgstr "파티션 사용"
 
-#: src/Views/PartitioningView.vala:56
+#: src/Views/PartitioningView.vala:53
 #, fuzzy
-#| msgid ""
-#| "Select which partitions to use across all drives. <b>Selecting \"Format\" "
-#| "will erase ALL data on the selected partition.</b>"
 msgid ""
 "Selecting “Format” will erase <i>all</i> data on the selected partition."
 msgstr ""
@@ -364,16 +338,13 @@ msgstr ""
 "모든 데이터를 지우게 됩니다.</b>"
 
 #. Device is in BIOS mode, so we just require a root partition
-#: src/Views/PartitioningView.vala:65
+#: src/Views/PartitioningView.vala:62
 msgid "You must at least select a <b>Root (/)</b> partition."
 msgstr "최소한 <b>Root (/)</b> 파티션은 꼭 선택하셔야 합니다."
 
 #. Device is in EFI mode, so we also require a boot partition
-#: src/Views/PartitioningView.vala:69
+#: src/Views/PartitioningView.vala:66
 #, fuzzy
-#| msgid ""
-#| "You must at least select a <b>Root (/)</b> partition and a <b>Boot (/boot/"
-#| "efi)</b> partition."
 msgid ""
 "You must at least select a <b>Root (/)</b> partition and an optional <b>Boot "
 "(/boot/efi)</b> partition."
@@ -381,27 +352,27 @@ msgstr ""
 "최소한 <b>Root (/)</b> 파티션과 <b>Boot (/boot/efi)</b> 파티션은 꼭 선택하셔"
 "야 합니다."
 
-#: src/Views/PartitioningView.vala:80
+#: src/Views/PartitioningView.vala:77
 msgid "It is also recommended to select a <b>Swap</b> partition."
 msgstr "<b>Swap</b> 파티션도 설정하시길 권해드립니다."
 
-#: src/Views/PartitioningView.vala:138
+#: src/Views/PartitioningView.vala:135
 msgid "Modify Partitions…"
 msgstr "파티션 구성하기…"
 
-#: src/Views/PartitioningView.vala:283
+#: src/Views/PartitioningView.vala:285
 msgid "EFI partition has the wrong file system"
 msgstr "EFI 파티션의 파일 시스템이 잘못되었습니다"
 
-#: src/Views/PartitioningView.vala:285
+#: src/Views/PartitioningView.vala:287
 msgid "EFI partition is too small"
 msgstr "EFI 파티션이 너무 작습니다"
 
-#: src/Views/PartitioningView.vala:288
+#: src/Views/PartitioningView.vala:290
 msgid "Invalid file system for root"
 msgstr "root용 파일 시스템이 잘못되었습니다"
 
-#: src/Views/PartitioningView.vala:290
+#: src/Views/PartitioningView.vala:292
 msgid "Invalid file system for home"
 msgstr "home용 파일 시스템이 잘못되었습니다"
 
@@ -411,7 +382,6 @@ msgstr "로그 표시"
 
 #: src/Views/ProgressView.vala:90
 #, fuzzy
-#| msgid "Try Installing Again"
 msgid "Installing"
 msgstr "다시 설치해 보기"
 
@@ -420,22 +390,22 @@ msgid "Hide log"
 msgstr "로그 숨기기"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:224
+#: src/Views/ProgressView.vala:222
 msgid "Partitioning Drive"
 msgstr "드라이브 파티션 나누기"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:229
+#: src/Views/ProgressView.vala:227
 msgid "Extracting Files"
 msgstr "파일 압축 풀기"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:234
+#: src/Views/ProgressView.vala:232
 msgid "Configuring the System"
 msgstr "시스템 구성 하기"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:239
+#: src/Views/ProgressView.vala:237
 msgid "Finishing the Installation"
 msgstr "설치 마무리 하기"
 
@@ -531,68 +501,73 @@ msgstr "암호화 해제"
 msgid "LUKS volume was decrypted"
 msgstr "LUKS 볼륨의 암호화를 해제했습니다"
 
-#: src/Widgets/DiskBar.vala:259
+#: src/Widgets/DiskBar.vala:261
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
 
-#: src/Widgets/DiskBar.vala:260
+#: src/Widgets/DiskBar.vala:262
 #, c-format
 msgid "%s (%s: <b>%s</b>)"
 msgstr "%s (%s: <b>%s</b>)"
 
-#: src/Widgets/PartitionMenu.vala:56
+#: src/Widgets/PartitionMenu.vala:58
 msgid "Use Partition"
 msgstr "파티션 사용"
 
-#: src/Widgets/PartitionMenu.vala:60
+#: src/Widgets/PartitionMenu.vala:62
 msgid "Format"
 msgstr "포맷"
 
-#: src/Widgets/PartitionMenu.vala:61
+#: src/Widgets/PartitionMenu.vala:63
 msgid "Delete all data and set up a new file system"
 msgstr "모든 데이터를 삭제하고 새 파일 시스템을 설정합니다"
 
-#: src/Widgets/PartitionMenu.vala:64
+#: src/Widgets/PartitionMenu.vala:66
 msgid "Use as:"
 msgstr "사용:"
 
-#: src/Widgets/PartitionMenu.vala:71
+#: src/Widgets/PartitionMenu.vala:73
 msgid "Root (/)"
 msgstr "Root (/)"
 
-#: src/Widgets/PartitionMenu.vala:72
+#: src/Widgets/PartitionMenu.vala:74
 msgid "Home (/home)"
 msgstr "Home (/home)"
 
-#: src/Widgets/PartitionMenu.vala:73
+#: src/Widgets/PartitionMenu.vala:75
 #, c-format
 msgid "Boot (%s)"
 msgstr "Boot (%s)"
 
-#: src/Widgets/PartitionMenu.vala:74
+#: src/Widgets/PartitionMenu.vala:76
 msgid "Swap"
 msgstr "Swap"
 
-#: src/Widgets/PartitionMenu.vala:75
+#: src/Widgets/PartitionMenu.vala:77
 msgid "Custom"
 msgstr "사용자 설정"
 
-#: src/Widgets/PartitionMenu.vala:79
+#: src/Widgets/PartitionMenu.vala:81
 msgid "Custom:"
 msgstr "사용자 설정:"
 
-#: src/Widgets/PartitionMenu.vala:86
+#: src/Widgets/PartitionMenu.vala:88
 msgid "Filesystem:"
 msgstr "파일 시스템:"
 
-#: src/Widgets/PartitionMenu.vala:98
+#: src/Widgets/PartitionMenu.vala:100
 msgid "Default (ext4)"
 msgstr "기본 (ext4)"
 
-#: src/Widgets/PartitionMenu.vala:261
+#: src/Widgets/PartitionMenu.vala:263
 msgid "Custom value must begin with /"
 msgstr ""
+
+#, fuzzy
+#~| msgid "Partitioning Drive"
+#~ msgid "Additional Drivers"
+#~ msgstr "드라이브 파티션 나누기"
 
 #~ msgid ""
 #~ "Encrypt this device's drive if required for added protection, but be sure "

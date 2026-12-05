@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2018-10-11 13:53+0000\n"
 "Last-Translator: Prachi Joshi <josprachi@yahoo.com>\n"
 "Language-Team: Marathi <https://weblate.elementary.io/projects/installer/"
@@ -15,91 +15,31 @@ msgstr ""
 
 #: data/installer.metainfo.xml.in:9
 #, fuzzy
-#| msgid "Install elementary OS"
 msgid "Installer"
 msgstr "एलिमेंटरी ओएस इन्स्टॉल करा"
 
-#: data/installer.metainfo.xml.in:10 data/io.elementary.installer.desktop.in:3
-msgid "Install elementary OS"
-msgstr "एलिमेंटरी ओएस इन्स्टॉल करा"
+#: data/installer.metainfo.xml.in:10
+#: data/com.oculusdesktop.installer.desktop.in:2
+msgid "Install Oculus Desktop"
+msgstr ""
 
 #: data/installer.metainfo.xml.in:12
-msgid "Step by step installer for elementary OS itself."
-msgstr ""
-
-#: data/installer.metainfo.xml.in:53
-msgid "elementary, Inc."
-msgstr ""
-
-#: data/installer.metainfo.xml.in:61 data/installer.metainfo.xml.in:73
-#: data/installer.metainfo.xml.in:88 data/installer.metainfo.xml.in:102
-#: data/installer.metainfo.xml.in:127 data/installer.metainfo.xml.in:141
-#: data/installer.metainfo.xml.in:155 data/installer.metainfo.xml.in:169
-#: data/installer.metainfo.xml.in:180
-msgid "Improvements:"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:63 data/installer.metainfo.xml.in:76
-#: data/installer.metainfo.xml.in:90 data/installer.metainfo.xml.in:109
-#: data/installer.metainfo.xml.in:130 data/installer.metainfo.xml.in:144
-#: data/installer.metainfo.xml.in:157 data/installer.metainfo.xml.in:173
-#: data/installer.metainfo.xml.in:185
-msgid "Updated translations"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:75 data/installer.metainfo.xml.in:108
-msgid "Improve screen reader support"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:104
 msgid ""
-"Sort language variants alphabetically and automatically select main variant "
-"by default"
+"Step by step installer for Oculus Desktop. It deploys the Oculus Desktop "
+"bootc image to your disk, with optional LUKS2 disk encryption, and the "
+"system keeps updating from the Oculus Desktop image registry afterwards."
 msgstr ""
 
-#: data/installer.metainfo.xml.in:105
-msgid "Provide more feedback for invalid values when doing a custom install"
+#: data/installer.metainfo.xml.in:13
+msgid "Based on upstream work by elementary, Inc."
 msgstr ""
 
-#: data/installer.metainfo.xml.in:106
-msgid "Battery warning is sent as a notification instead of an infobar"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:107
-msgid "Update post-install driver installation instructions"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:129
-msgid "Keyboard layout preview is now in a resizable window"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:143
-msgid "Swipe to navigate back"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:171
-msgid "Use large icons in views"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:172
-msgid "Add a custom icon for Before Installing view"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:182
-msgid "Show an infobar on battery instead of switching to a different page"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:183
-msgid "Show all system requirements warnings on a single page"
-msgstr ""
-
-#: data/installer.metainfo.xml.in:184
-msgid "Warn about installing developer builds"
-msgstr ""
-
-#: data/io.elementary.installer.desktop.in:4
+#: data/com.oculusdesktop.installer.desktop.in:3
 msgid "Install the system"
 msgstr "सिस्टम इन्स्टॉल करा"
+
+#~ msgid "Install elementary OS"
+#~ msgstr "एलिमेंटरी ओएस इन्स्टॉल करा"
 
 #~ msgid "system-os-installer"
 #~ msgstr "system-os-installer"

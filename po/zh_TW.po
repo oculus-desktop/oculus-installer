@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2025-08-22 15:58+0000\n"
 "Last-Translator: Kisaragi Hiu <mail@kisaragi-hiu.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://"
@@ -15,20 +15,20 @@ msgstr ""
 "X-Generator: Weblate 5.11.4\n"
 "X-Launchpad-Export-Date: 2016-09-27 06:42+0000\n"
 
-#: src/Application.vala:54
+#: src/Application.vala:73
 msgid "Connect to a Power Source"
 msgstr "請連接電源"
 
-#: src/Application.vala:55
+#: src/Application.vala:74
 msgid "Installation will not succeed if this device loses power."
 msgstr "裝置若是沒電會無法完成安裝。"
 
-#: src/Application.vala:68
+#: src/Application.vala:121
 #, c-format
 msgid "Install %s"
 msgstr "安裝 %s"
 
-#: src/Application.vala:76
+#: src/Application.vala:136
 msgid "operating system is being installed"
 msgstr "作業系統正在安裝"
 
@@ -40,7 +40,7 @@ msgstr "測試模式關機"
 msgid "Test mode reboot"
 msgstr "測試模式重新開機"
 
-#: src/Utils.vala:74
+#: src/Utils.vala:79
 msgid "Test mode switch user"
 msgstr "測試模式切換使用者"
 
@@ -66,49 +66,39 @@ msgid "Before Installing"
 msgstr "安裝之前"
 
 #: src/Views/CheckView.vala:55
-msgid "Pre-Release Version"
-msgstr "早期發佈版本"
-
-#: src/Views/CheckView.vala:56
-msgid ""
-"Only install on devices dedicated for development. <b>You will not be able "
-"to upgrade to a stable release</b>."
-msgstr "請只安裝在開發用的裝置上。<b>您將無法更新到穩定版</b>。"
-
-#: src/Views/CheckView.vala:61
 msgid "Virtual Machine"
 msgstr "虛擬機器"
 
-#: src/Views/CheckView.vala:62
+#: src/Views/CheckView.vala:56
 #, c-format
 msgid "Some parts of %s may run slowly, freeze, or not function properly."
 msgstr "%s 的某些部分可能會很慢、時常卡住，或是無法正常運作。"
 
-#: src/Views/CheckView.vala:67
+#: src/Views/CheckView.vala:61
 msgid "Your Device May Be Too Slow"
 msgstr "您的裝置可能過慢"
 
-#: src/Views/CheckView.vala:68
+#: src/Views/CheckView.vala:62
 msgid "This may cause it to run slowly or freeze."
 msgstr "運作可能會很慢或是時不時卡住。"
 
-#: src/Views/CheckView.vala:86
+#: src/Views/CheckView.vala:80
 msgid "Install Anyway"
 msgstr "還是要安裝"
 
-#: src/Views/CheckView.vala:230
+#: src/Views/CheckView.vala:212
 msgid "Recommended:"
 msgstr "建議："
 
-#: src/Views/CheckView.vala:236
+#: src/Views/CheckView.vala:218
 msgid "Your Device:"
 msgstr "您的裝置："
 
-#: src/Views/CheckView.vala:242 src/Views/CheckView.vala:246
+#: src/Views/CheckView.vala:224 src/Views/CheckView.vala:228
 msgid "Processor:"
 msgstr "處理器："
 
-#: src/Views/CheckView.vala:258 src/Views/CheckView.vala:262
+#: src/Views/CheckView.vala:240 src/Views/CheckView.vala:244
 msgid "Memory:"
 msgstr "記憶體："
 
@@ -116,7 +106,7 @@ msgstr "記憶體："
 msgid "Select a Drive"
 msgstr "選擇一個磁碟"
 
-#: src/Views/DiskView.vala:51
+#: src/Views/DiskView.vala:52
 msgid ""
 "This will erase all data on the selected drive. If you have not backed your "
 "data up, you can cancel the installation and use Demo Mode."
@@ -124,60 +114,59 @@ msgstr ""
 "這會抹除選取裝置上的所有資料。若您尚未備份您的資料，您可以取消安裝並操作展示"
 "模式。"
 
-#: src/Views/DiskView.vala:71 src/Views/PartitioningView.vala:112
+#: src/Views/DiskView.vala:53
+#, fuzzy
+msgid ""
+"This will erase all data on the selected drive. If you have not backed your "
+"data up, you can cancel the installation."
+msgstr ""
+"這會抹除選取裝置上的所有資料。若您尚未備份您的資料，您可以取消安裝並操作展示"
+"模式。"
+
+#: src/Views/DiskView.vala:73 src/Views/PartitioningView.vala:109
 msgid "Getting the current configuration…"
 msgstr "取得目前設定組態…"
 
-#: src/Views/DiskView.vala:96 src/Views/PartitioningView.vala:145
+#: src/Views/DiskView.vala:98 src/Views/PartitioningView.vala:142
 #: src/Views/TryInstallView.vala:83
 msgid "Next"
 msgstr "下一步"
 
-#: src/Views/DriversView.vala:24
-msgid "Additional Drivers"
-msgstr "額外驅動程式"
+#: src/Views/ConfirmView.vala:24
+#, fuzzy
+msgid "Ready to Install"
+msgstr "嘗試或安裝"
 
-#: src/Views/DriversView.vala:28
-msgid ""
-"Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may "
-"not function properly without additional drivers. Most devices do not "
-"require additional drivers."
+#: src/Views/ConfirmView.vala:28
+#, c-format
+msgid "%s will be installed and set up the first time you start your device."
 msgstr ""
-"Broadcom® Wi-Fi 轉接器、NVIDIA® 顯示卡和一些虛擬機器可能需要安裝額外驅動程式"
-"才能正常運作。大部分裝置不會需要額外驅動程式。"
 
-#: src/Views/DriversView.vala:35
+#: src/Views/ConfirmView.vala:35
 msgid ""
-"Proprietary drivers contain private code that can't be reviewed. Security "
-"and other updates are dependent on the driver vendor."
+"The selected drive will be erased. Back up anything you want to keep before "
+"continuing."
 msgstr ""
-"私有驅動程式包含沒有人能夠檢閱的私人程式碼。安全性更新和其他更新皆依賴驅動程"
-"式製造商的支援。"
 
-#: src/Views/DriversView.vala:41
-msgid "An Internet connection is required to install NVIDIA® graphics drivers."
-msgstr "需要網際網路連線才能安裝 NVIDIA® 顯示卡驅動程式。"
-
-#: src/Views/DriversView.vala:47
+#: src/Views/ConfirmView.vala:41
+#, c-format
 msgid ""
-"Proprietary drivers can be installed later through System Settings → System, "
-"but an Internet connection will be required for all drivers."
+"%s is downloaded while it installs, so an internet connection is required. "
+"After that, system updates come from the same image registry."
 msgstr ""
-"私有驅動程式可以之後到「系統設定值」→「系統」進行安裝，但所有驅動程式在安裝時"
-"都需要網際網路連線。"
 
-#: src/Views/DriversView.vala:52
+#: src/Views/ConfirmView.vala:47
 msgid ""
-"Include third-party proprietary drivers when installing. I agree to their "
-"respective licenses and terms of use."
-msgstr "安裝時包含第三方的私有驅動程式。我同意它們個別的授權條款與使用條款。"
+"You will create your user account the first time you start the installed "
+"system."
+msgstr ""
 
-#: src/Views/DriversView.vala:75 src/Views/KeyboardLayoutView.vala:54
-#: src/Views/PartitioningView.vala:141 src/Views/TryInstallView.vala:79
+#: src/Views/ConfirmView.vala:66 src/Views/KeyboardLayoutView.vala:54
+#: src/Views/PartitioningView.vala:138 src/Views/TryInstallView.vala:79
 msgid "Back"
 msgstr "返回"
 
-#: src/Views/DriversView.vala:79
+#: src/Views/ConfirmView.vala:70
 msgid "Erase and Install"
 msgstr "抹除並安裝"
 
@@ -275,15 +264,15 @@ msgstr "重新開機後從另一個磁碟開機"
 msgid "Details"
 msgstr "詳細資料"
 
-#: src/Views/ErrorView.vala:114 src/Views/SuccessView.vala:61
+#: src/Views/ErrorView.vala:117 src/Views/SuccessView.vala:61
 msgid "Restart Device"
 msgstr "重新啟動裝置"
 
-#: src/Views/ErrorView.vala:116 src/Views/TryInstallView.vala:36
+#: src/Views/ErrorView.vala:119 src/Views/TryInstallView.vala:36
 msgid "Try Demo Mode"
 msgstr "嘗試展示模式"
 
-#: src/Views/ErrorView.vala:118
+#: src/Views/ErrorView.vala:121
 msgid "Try Installing Again"
 msgstr "嘗試再安裝一次"
 
@@ -319,22 +308,22 @@ msgstr "選取語言"
 msgid "Currently active language"
 msgstr "目前使用中語言"
 
-#: src/Views/PartitioningView.vala:51
+#: src/Views/PartitioningView.vala:48
 msgid "Select Partitions"
 msgstr "選擇分割區"
 
-#: src/Views/PartitioningView.vala:56
+#: src/Views/PartitioningView.vala:53
 msgid ""
 "Selecting “Format” will erase <i>all</i> data on the selected partition."
 msgstr "選取「格式化」將會抹除所選分割區內的<i>所有資料</i>。"
 
 #. Device is in BIOS mode, so we just require a root partition
-#: src/Views/PartitioningView.vala:65
+#: src/Views/PartitioningView.vala:62
 msgid "You must at least select a <b>Root (/)</b> partition."
 msgstr "您至少必須選取一個<b>根目錄 (/)</b>所在的分割區。"
 
 #. Device is in EFI mode, so we also require a boot partition
-#: src/Views/PartitioningView.vala:69
+#: src/Views/PartitioningView.vala:66
 msgid ""
 "You must at least select a <b>Root (/)</b> partition and an optional <b>Boot "
 "(/boot/efi)</b> partition."
@@ -342,27 +331,27 @@ msgstr ""
 "您至少必須選取一個<b>根目錄 (/)</b>所在的分割區和一個<b>開機 (/boot/efi)</b> "
 "分割區。"
 
-#: src/Views/PartitioningView.vala:80
+#: src/Views/PartitioningView.vala:77
 msgid "It is also recommended to select a <b>Swap</b> partition."
 msgstr "建議選取一個<b>置換空間 (Swap)</b>分割區。"
 
-#: src/Views/PartitioningView.vala:138
+#: src/Views/PartitioningView.vala:135
 msgid "Modify Partitions…"
 msgstr "修改分割區…"
 
-#: src/Views/PartitioningView.vala:283
+#: src/Views/PartitioningView.vala:285
 msgid "EFI partition has the wrong file system"
 msgstr "EFI 分割區的檔案系統錯誤"
 
-#: src/Views/PartitioningView.vala:285
+#: src/Views/PartitioningView.vala:287
 msgid "EFI partition is too small"
 msgstr "EFI 分割區過小"
 
-#: src/Views/PartitioningView.vala:288
+#: src/Views/PartitioningView.vala:290
 msgid "Invalid file system for root"
 msgstr "根目錄的檔案系統無效"
 
-#: src/Views/PartitioningView.vala:290
+#: src/Views/PartitioningView.vala:292
 msgid "Invalid file system for home"
 msgstr "家目錄檔案系統無效"
 
@@ -379,22 +368,22 @@ msgid "Hide log"
 msgstr "隱藏紀錄"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:224
+#: src/Views/ProgressView.vala:222
 msgid "Partitioning Drive"
 msgstr "正在分割磁碟"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:229
+#: src/Views/ProgressView.vala:227
 msgid "Extracting Files"
 msgstr "正在解壓縮檔案"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:234
+#: src/Views/ProgressView.vala:232
 msgid "Configuring the System"
 msgstr "正在設定系統"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:239
+#: src/Views/ProgressView.vala:237
 msgid "Finishing the Installation"
 msgstr "正在完成安裝"
 
@@ -485,68 +474,111 @@ msgstr "解密"
 msgid "LUKS volume was decrypted"
 msgstr "LUKS 分割區已解密完成"
 
-#: src/Widgets/DiskBar.vala:259
+#: src/Widgets/DiskBar.vala:261
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
 
-#: src/Widgets/DiskBar.vala:260
+#: src/Widgets/DiskBar.vala:262
 #, c-format
 msgid "%s (%s: <b>%s</b>)"
 msgstr "%s (%s：<b>%s</b>)"
 
-#: src/Widgets/PartitionMenu.vala:56
+#: src/Widgets/PartitionMenu.vala:58
 msgid "Use Partition"
 msgstr "使用分割區"
 
-#: src/Widgets/PartitionMenu.vala:60
+#: src/Widgets/PartitionMenu.vala:62
 msgid "Format"
 msgstr "格式化"
 
-#: src/Widgets/PartitionMenu.vala:61
+#: src/Widgets/PartitionMenu.vala:63
 msgid "Delete all data and set up a new file system"
 msgstr "刪除所有資料並設定新的檔案系統"
 
-#: src/Widgets/PartitionMenu.vala:64
+#: src/Widgets/PartitionMenu.vala:66
 msgid "Use as:"
 msgstr "用作為："
 
-#: src/Widgets/PartitionMenu.vala:71
+#: src/Widgets/PartitionMenu.vala:73
 msgid "Root (/)"
 msgstr "根目錄 (/)"
 
-#: src/Widgets/PartitionMenu.vala:72
+#: src/Widgets/PartitionMenu.vala:74
 msgid "Home (/home)"
 msgstr "家目錄 (/home)"
 
-#: src/Widgets/PartitionMenu.vala:73
+#: src/Widgets/PartitionMenu.vala:75
 #, c-format
 msgid "Boot (%s)"
 msgstr "啟動 (%s)"
 
-#: src/Widgets/PartitionMenu.vala:74
+#: src/Widgets/PartitionMenu.vala:76
 msgid "Swap"
 msgstr "置換空間"
 
-#: src/Widgets/PartitionMenu.vala:75
+#: src/Widgets/PartitionMenu.vala:77
 msgid "Custom"
 msgstr "自訂"
 
-#: src/Widgets/PartitionMenu.vala:79
+#: src/Widgets/PartitionMenu.vala:81
 msgid "Custom:"
 msgstr "自訂："
 
-#: src/Widgets/PartitionMenu.vala:86
+#: src/Widgets/PartitionMenu.vala:88
 msgid "Filesystem:"
 msgstr "檔案系統："
 
-#: src/Widgets/PartitionMenu.vala:98
+#: src/Widgets/PartitionMenu.vala:100
 msgid "Default (ext4)"
 msgstr "預設 (ext4)"
 
-#: src/Widgets/PartitionMenu.vala:261
+#: src/Widgets/PartitionMenu.vala:263
 msgid "Custom value must begin with /"
 msgstr "自訂值必須以 / 開頭"
+
+#~ msgid "Pre-Release Version"
+#~ msgstr "早期發佈版本"
+
+#~ msgid ""
+#~ "Only install on devices dedicated for development. <b>You will not be "
+#~ "able to upgrade to a stable release</b>."
+#~ msgstr "請只安裝在開發用的裝置上。<b>您將無法更新到穩定版</b>。"
+
+#~ msgid "Additional Drivers"
+#~ msgstr "額外驅動程式"
+
+#~ msgid ""
+#~ "Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may "
+#~ "not function properly without additional drivers. Most devices do not "
+#~ "require additional drivers."
+#~ msgstr ""
+#~ "Broadcom® Wi-Fi 轉接器、NVIDIA® 顯示卡和一些虛擬機器可能需要安裝額外驅動程"
+#~ "式才能正常運作。大部分裝置不會需要額外驅動程式。"
+
+#~ msgid ""
+#~ "Proprietary drivers contain private code that can't be reviewed. Security "
+#~ "and other updates are dependent on the driver vendor."
+#~ msgstr ""
+#~ "私有驅動程式包含沒有人能夠檢閱的私人程式碼。安全性更新和其他更新皆依賴驅動"
+#~ "程式製造商的支援。"
+
+#~ msgid ""
+#~ "An Internet connection is required to install NVIDIA® graphics drivers."
+#~ msgstr "需要網際網路連線才能安裝 NVIDIA® 顯示卡驅動程式。"
+
+#~ msgid ""
+#~ "Proprietary drivers can be installed later through System Settings → "
+#~ "System, but an Internet connection will be required for all drivers."
+#~ msgstr ""
+#~ "私有驅動程式可以之後到「系統設定值」→「系統」進行安裝，但所有驅動程式在安"
+#~ "裝時都需要網際網路連線。"
+
+#~ msgid ""
+#~ "Include third-party proprietary drivers when installing. I agree to their "
+#~ "respective licenses and terms of use."
+#~ msgstr ""
+#~ "安裝時包含第三方的私有驅動程式。我同意它們個別的授權條款與使用條款。"
 
 #~ msgid ""
 #~ "Encrypt this device's drive if required for added protection, but be sure "

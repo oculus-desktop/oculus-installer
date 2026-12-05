@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2023-02-07 09:25+0000\n"
 "Last-Translator: Martin Myrvold <myrvold.martin@gmail.com>\n"
 "Language-Team: Norwegian Nynorsk <https://l10n.elementary.io/projects/"
@@ -15,22 +15,21 @@ msgstr ""
 "X-Generator: Weblate 4.14.2\n"
 "X-Launchpad-Export-Date: 2016-09-27 06:41+0000\n"
 
-#: src/Application.vala:54
+#: src/Application.vala:73
 msgid "Connect to a Power Source"
 msgstr "Kople til ei straumkjelde"
 
-#: src/Application.vala:55
+#: src/Application.vala:74
 msgid "Installation will not succeed if this device loses power."
 msgstr ""
 
-#: src/Application.vala:68
+#: src/Application.vala:121
 #, c-format
 msgid "Install %s"
 msgstr "Installer %s"
 
-#: src/Application.vala:76
+#: src/Application.vala:136
 #, fuzzy
-#| msgid "%s has been installed"
 msgid "operating system is being installed"
 msgstr "%s har blitt installert"
 
@@ -42,7 +41,7 @@ msgstr "Slå av test-modus"
 msgid "Test mode reboot"
 msgstr "Testmodus-omstart"
 
-#: src/Utils.vala:74
+#: src/Utils.vala:79
 msgid "Test mode switch user"
 msgstr "Testmodus-brukarbyte"
 
@@ -68,53 +67,41 @@ msgid "Before Installing"
 msgstr "Før du installerer"
 
 #: src/Views/CheckView.vala:55
-msgid "Pre-Release Version"
-msgstr "Forhåndsutgjeving"
-
-#: src/Views/CheckView.vala:56
-msgid ""
-"Only install on devices dedicated for development. <b>You will not be able "
-"to upgrade to a stable release</b>."
-msgstr ""
-"Installer dette kun på eininger som er dedikert for utvikling. <b>Du vil "
-"ikkje kunna oppgradera til ein stabil utgjeving</b>."
-
-#: src/Views/CheckView.vala:61
 msgid "Virtual Machine"
 msgstr "Virtuell maskin"
 
-#: src/Views/CheckView.vala:62
+#: src/Views/CheckView.vala:56
 #, c-format
 msgid "Some parts of %s may run slowly, freeze, or not function properly."
 msgstr ""
 "Nokre deler av %s vil kunne gå treigt, stoppa opp, eller ikkje fungera som "
 "det skal."
 
-#: src/Views/CheckView.vala:67
+#: src/Views/CheckView.vala:61
 msgid "Your Device May Be Too Slow"
 msgstr "Eininga di kan vere for treig"
 
-#: src/Views/CheckView.vala:68
+#: src/Views/CheckView.vala:62
 msgid "This may cause it to run slowly or freeze."
 msgstr "Dette vil kunne gjera at ting går treigt eller stoppar opp."
 
-#: src/Views/CheckView.vala:86
+#: src/Views/CheckView.vala:80
 msgid "Install Anyway"
 msgstr "Installer uansett"
 
-#: src/Views/CheckView.vala:230
+#: src/Views/CheckView.vala:212
 msgid "Recommended:"
 msgstr "Tilrådd:"
 
-#: src/Views/CheckView.vala:236
+#: src/Views/CheckView.vala:218
 msgid "Your Device:"
 msgstr "Eininga di:"
 
-#: src/Views/CheckView.vala:242 src/Views/CheckView.vala:246
+#: src/Views/CheckView.vala:224 src/Views/CheckView.vala:228
 msgid "Processor:"
 msgstr "Prosessor:"
 
-#: src/Views/CheckView.vala:258 src/Views/CheckView.vala:262
+#: src/Views/CheckView.vala:240 src/Views/CheckView.vala:244
 msgid "Memory:"
 msgstr "Minne:"
 
@@ -122,7 +109,7 @@ msgstr "Minne:"
 msgid "Select a Drive"
 msgstr "Vel ein disk"
 
-#: src/Views/DiskView.vala:51
+#: src/Views/DiskView.vala:52
 msgid ""
 "This will erase all data on the selected drive. If you have not backed your "
 "data up, you can cancel the installation and use Demo Mode."
@@ -131,56 +118,60 @@ msgstr ""
 "har sikkerheitskopiert dataa dine, kan du avbryte installeringa og bruke "
 "demo-modus."
 
-#: src/Views/DiskView.vala:71 src/Views/PartitioningView.vala:112
+#: src/Views/DiskView.vala:53
+#, fuzzy
+msgid ""
+"This will erase all data on the selected drive. If you have not backed your "
+"data up, you can cancel the installation."
+msgstr ""
+"Dette vil slette alt av data på den valde lagringsstasjonen. Viss du ikkje "
+"har sikkerheitskopiert dataa dine, kan du avbryte installeringa og bruke "
+"demo-modus."
+
+#: src/Views/DiskView.vala:73 src/Views/PartitioningView.vala:109
 msgid "Getting the current configuration…"
 msgstr "Hentar gjeldande oppsett…"
 
-#: src/Views/DiskView.vala:96 src/Views/PartitioningView.vala:145
+#: src/Views/DiskView.vala:98 src/Views/PartitioningView.vala:142
 #: src/Views/TryInstallView.vala:83
 msgid "Next"
 msgstr "Neste"
 
-#: src/Views/DriversView.vala:24
+#: src/Views/ConfirmView.vala:24
 #, fuzzy
-#| msgid "Partitioning Drive"
-msgid "Additional Drivers"
-msgstr "Partisjonerar eining"
+msgid "Ready to Install"
+msgstr "Prøv eller installer"
 
-#: src/Views/DriversView.vala:28
+#: src/Views/ConfirmView.vala:28
+#, c-format
+msgid "%s will be installed and set up the first time you start your device."
+msgstr ""
+
+#: src/Views/ConfirmView.vala:35
 msgid ""
-"Broadcom® Wi-Fi adapters, NVIDIA® graphics, and some virtual machines may "
-"not function properly without additional drivers. Most devices do not "
-"require additional drivers."
+"The selected drive will be erased. Back up anything you want to keep before "
+"continuing."
 msgstr ""
 
-#: src/Views/DriversView.vala:35
+#: src/Views/ConfirmView.vala:41
+#, c-format
 msgid ""
-"Proprietary drivers contain private code that can't be reviewed. Security "
-"and other updates are dependent on the driver vendor."
+"%s is downloaded while it installs, so an internet connection is required. "
+"After that, system updates come from the same image registry."
 msgstr ""
 
-#: src/Views/DriversView.vala:41
-msgid "An Internet connection is required to install NVIDIA® graphics drivers."
-msgstr ""
-
-#: src/Views/DriversView.vala:47
+#: src/Views/ConfirmView.vala:47
 msgid ""
-"Proprietary drivers can be installed later through System Settings → System, "
-"but an Internet connection will be required for all drivers."
+"You will create your user account the first time you start the installed "
+"system."
 msgstr ""
 
-#: src/Views/DriversView.vala:52
-msgid ""
-"Include third-party proprietary drivers when installing. I agree to their "
-"respective licenses and terms of use."
-msgstr ""
-
-#: src/Views/DriversView.vala:75 src/Views/KeyboardLayoutView.vala:54
-#: src/Views/PartitioningView.vala:141 src/Views/TryInstallView.vala:79
+#: src/Views/ConfirmView.vala:66 src/Views/KeyboardLayoutView.vala:54
+#: src/Views/PartitioningView.vala:138 src/Views/TryInstallView.vala:79
 msgid "Back"
 msgstr "Tilbake"
 
-#: src/Views/DriversView.vala:79
+#: src/Views/ConfirmView.vala:70
 msgid "Erase and Install"
 msgstr "Slett og installer"
 
@@ -202,9 +193,6 @@ msgstr ""
 
 #: src/Views/EncryptView.vala:64
 #, fuzzy
-#| msgid ""
-#| "The encryption password will be required each time this device is turned "
-#| "on. Store it somewhere safe."
 msgid ""
 "The encryption password will be required each time this device is turned on. "
 "If you forget it, <b>you will not be able to recover data.</b>"
@@ -222,16 +210,11 @@ msgstr ""
 
 #: src/Views/EncryptView.vala:89
 #, fuzzy
-#| msgid "Set Encryption Password"
 msgid "Encryption Password"
 msgstr "Vel eit krypteringspassord"
 
 #: src/Views/EncryptView.vala:91
 #, fuzzy
-#| msgid ""
-#| "If you forget the encryption password, <b>you will not be able to recover "
-#| "data.</b> This is a unique password for this device, not the password for "
-#| "your user account."
 msgid ""
 "A unique password for this device, not the password for your user account."
 msgstr ""
@@ -249,19 +232,16 @@ msgstr "Vel eit krypteringspassord"
 
 #: src/Views/EncryptView.vala:204
 #, fuzzy
-#| msgid "Set Password"
 msgid "Acceptable password"
 msgstr "Sett passord"
 
 #: src/Views/EncryptView.vala:206
 #, fuzzy
-#| msgid "Choose Password"
 msgid "Good password"
 msgstr "Vel passord"
 
 #: src/Views/EncryptView.vala:208
 #, fuzzy
-#| msgid "Set Password"
 msgid "Great password"
 msgstr "Sett passord"
 
@@ -271,7 +251,6 @@ msgstr "Passorda samsvarar ikkje"
 
 #: src/Views/EncryptView.vala:235
 #, fuzzy
-#| msgid "Passwords do not match"
 msgid "Passwords match"
 msgstr "Passorda samsvarar ikkje"
 
@@ -304,15 +283,15 @@ msgstr "Start maskina på nytt og start opp frå ein anna lagringsstasjon"
 msgid "Details"
 msgstr "Detaljar"
 
-#: src/Views/ErrorView.vala:114 src/Views/SuccessView.vala:61
+#: src/Views/ErrorView.vala:117 src/Views/SuccessView.vala:61
 msgid "Restart Device"
 msgstr "Start maskina om att"
 
-#: src/Views/ErrorView.vala:116 src/Views/TryInstallView.vala:36
+#: src/Views/ErrorView.vala:119 src/Views/TryInstallView.vala:36
 msgid "Try Demo Mode"
 msgstr "Prøv demo-modus"
 
-#: src/Views/ErrorView.vala:118
+#: src/Views/ErrorView.vala:121
 msgid "Try Installing Again"
 msgstr "Prøv å installere igjen"
 
@@ -348,17 +327,13 @@ msgstr "Vel eit språk"
 msgid "Currently active language"
 msgstr "Noverande språk"
 
-#: src/Views/PartitioningView.vala:51
+#: src/Views/PartitioningView.vala:48
 #, fuzzy
-#| msgid "Use Partition"
 msgid "Select Partitions"
 msgstr "Bruk partisjon"
 
-#: src/Views/PartitioningView.vala:56
+#: src/Views/PartitioningView.vala:53
 #, fuzzy
-#| msgid ""
-#| "Select which partitions to use across all drives. <b>Selecting \"Format\" "
-#| "will erase ALL data on the selected partition.</b>"
 msgid ""
 "Selecting “Format” will erase <i>all</i> data on the selected partition."
 msgstr ""
@@ -366,16 +341,13 @@ msgstr ""
 "«Formater» vil slette ALT av data på valt partisjon.</b>"
 
 #. Device is in BIOS mode, so we just require a root partition
-#: src/Views/PartitioningView.vala:65
+#: src/Views/PartitioningView.vala:62
 msgid "You must at least select a <b>Root (/)</b> partition."
 msgstr "Du må minimum velje ein <b>Rot (/)</b>-partisjon."
 
 #. Device is in EFI mode, so we also require a boot partition
-#: src/Views/PartitioningView.vala:69
+#: src/Views/PartitioningView.vala:66
 #, fuzzy
-#| msgid ""
-#| "You must at least select a <b>Root (/)</b> partition and a <b>Boot (/boot/"
-#| "efi)</b> partition."
 msgid ""
 "You must at least select a <b>Root (/)</b> partition and an optional <b>Boot "
 "(/boot/efi)</b> partition."
@@ -383,27 +355,27 @@ msgstr ""
 "Du må minimum velje ein <b>Rot (/)</b>-partisjon og ein <b>oppstarts- (/boot/"
 "efi)</b>-partisjon."
 
-#: src/Views/PartitioningView.vala:80
+#: src/Views/PartitioningView.vala:77
 msgid "It is also recommended to select a <b>Swap</b> partition."
 msgstr "Det er òg tilrådd å velje ein partisjon som <b>sidevekslingsfil</b>."
 
-#: src/Views/PartitioningView.vala:138
+#: src/Views/PartitioningView.vala:135
 msgid "Modify Partitions…"
 msgstr "Endre partisjonar…"
 
-#: src/Views/PartitioningView.vala:283
+#: src/Views/PartitioningView.vala:285
 msgid "EFI partition has the wrong file system"
 msgstr "EFI-partisjonen har feil filsystem"
 
-#: src/Views/PartitioningView.vala:285
+#: src/Views/PartitioningView.vala:287
 msgid "EFI partition is too small"
 msgstr "EFI-partisjonen er for liten"
 
-#: src/Views/PartitioningView.vala:288
+#: src/Views/PartitioningView.vala:290
 msgid "Invalid file system for root"
 msgstr "Ugyldig filsystem for root"
 
-#: src/Views/PartitioningView.vala:290
+#: src/Views/PartitioningView.vala:292
 msgid "Invalid file system for home"
 msgstr "Ugyldig filsystem for home"
 
@@ -413,7 +385,6 @@ msgstr "Vis historikk"
 
 #: src/Views/ProgressView.vala:90
 #, fuzzy
-#| msgid "Before Installing"
 msgid "Installing"
 msgstr "Før du installerer"
 
@@ -422,22 +393,22 @@ msgid "Hide log"
 msgstr "Gøym historikk"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:224
+#: src/Views/ProgressView.vala:222
 msgid "Partitioning Drive"
 msgstr "Partisjonerar eining"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:229
+#: src/Views/ProgressView.vala:227
 msgid "Extracting Files"
 msgstr "Pakkar ut filer"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:234
+#: src/Views/ProgressView.vala:232
 msgid "Configuring the System"
 msgstr "Set opp systemet"
 
 #. /TRANSLATORS: The current step of the installer back-end
-#: src/Views/ProgressView.vala:239
+#: src/Views/ProgressView.vala:237
 msgid "Finishing the Installation"
 msgstr "Fullfører installeringa"
 
@@ -534,68 +505,83 @@ msgstr "Dekrypter"
 msgid "LUKS volume was decrypted"
 msgstr "LUKS-partisjonen vart dekryptert"
 
-#: src/Widgets/DiskBar.vala:259
+#: src/Widgets/DiskBar.vala:261
 #, c-format
 msgid "%s (%s)"
 msgstr "%s (%s)"
 
-#: src/Widgets/DiskBar.vala:260
+#: src/Widgets/DiskBar.vala:262
 #, c-format
 msgid "%s (%s: <b>%s</b>)"
 msgstr "%s (%s: <b>%s</b>)"
 
-#: src/Widgets/PartitionMenu.vala:56
+#: src/Widgets/PartitionMenu.vala:58
 msgid "Use Partition"
 msgstr "Bruk partisjon"
 
-#: src/Widgets/PartitionMenu.vala:60
+#: src/Widgets/PartitionMenu.vala:62
 msgid "Format"
 msgstr "Format"
 
-#: src/Widgets/PartitionMenu.vala:61
+#: src/Widgets/PartitionMenu.vala:63
 msgid "Delete all data and set up a new file system"
 msgstr "Slett all informasjon og sett opp eit nytt filsystem"
 
-#: src/Widgets/PartitionMenu.vala:64
+#: src/Widgets/PartitionMenu.vala:66
 msgid "Use as:"
 msgstr "Bruk som:"
 
-#: src/Widgets/PartitionMenu.vala:71
+#: src/Widgets/PartitionMenu.vala:73
 msgid "Root (/)"
 msgstr "Rot (/)"
 
-#: src/Widgets/PartitionMenu.vala:72
+#: src/Widgets/PartitionMenu.vala:74
 msgid "Home (/home)"
 msgstr "Heim (/home)"
 
-#: src/Widgets/PartitionMenu.vala:73
+#: src/Widgets/PartitionMenu.vala:75
 #, c-format
 msgid "Boot (%s)"
 msgstr "Oppstart (%s)"
 
-#: src/Widgets/PartitionMenu.vala:74
+#: src/Widgets/PartitionMenu.vala:76
 msgid "Swap"
 msgstr "Sideveksling"
 
-#: src/Widgets/PartitionMenu.vala:75
+#: src/Widgets/PartitionMenu.vala:77
 msgid "Custom"
 msgstr "Eigendefinert"
 
-#: src/Widgets/PartitionMenu.vala:79
+#: src/Widgets/PartitionMenu.vala:81
 msgid "Custom:"
 msgstr "Eigendefinert:"
 
-#: src/Widgets/PartitionMenu.vala:86
+#: src/Widgets/PartitionMenu.vala:88
 msgid "Filesystem:"
 msgstr "Filsystem:"
 
-#: src/Widgets/PartitionMenu.vala:98
+#: src/Widgets/PartitionMenu.vala:100
 msgid "Default (ext4)"
 msgstr "Standardval (ext4)"
 
-#: src/Widgets/PartitionMenu.vala:261
+#: src/Widgets/PartitionMenu.vala:263
 msgid "Custom value must begin with /"
 msgstr ""
+
+#~ msgid "Pre-Release Version"
+#~ msgstr "Forhåndsutgjeving"
+
+#~ msgid ""
+#~ "Only install on devices dedicated for development. <b>You will not be "
+#~ "able to upgrade to a stable release</b>."
+#~ msgstr ""
+#~ "Installer dette kun på eininger som er dedikert for utvikling. <b>Du vil "
+#~ "ikkje kunna oppgradera til ein stabil utgjeving</b>."
+
+#, fuzzy
+#~| msgid "Partitioning Drive"
+#~ msgid "Additional Drivers"
+#~ msgstr "Partisjonerar eining"
 
 #~ msgid ""
 #~ "Encrypt this device's drive if required for added protection, but be sure "

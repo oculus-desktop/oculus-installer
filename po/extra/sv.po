@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pantheon-calculator\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-19 19:03+0000\n"
+"POT-Creation-Date: 2026-12-05 20:38+0000\n"
 "PO-Revision-Date: 2025-10-23 09:55+0000\n"
 "Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
 "Language-Team: Swedish <https://l10n.elementaryos.org/projects/installer/"
@@ -24,94 +24,87 @@ msgstr ""
 msgid "Installer"
 msgstr "Installerare"
 
-#: data/installer.metainfo.xml.in:10 data/io.elementary.installer.desktop.in:3
-msgid "Install elementary OS"
-msgstr "Installera elementary OS"
+#: data/installer.metainfo.xml.in:10
+#: data/com.oculusdesktop.installer.desktop.in:2
+msgid "Install Oculus Desktop"
+msgstr ""
 
 #: data/installer.metainfo.xml.in:12
-msgid "Step by step installer for elementary OS itself."
-msgstr "Steg för steg-installerare för själva elementary OS."
-
-#: data/installer.metainfo.xml.in:53
-msgid "elementary, Inc."
-msgstr "elementary, Inc."
-
-#: data/installer.metainfo.xml.in:61 data/installer.metainfo.xml.in:73
-#: data/installer.metainfo.xml.in:88 data/installer.metainfo.xml.in:102
-#: data/installer.metainfo.xml.in:127 data/installer.metainfo.xml.in:141
-#: data/installer.metainfo.xml.in:155 data/installer.metainfo.xml.in:169
-#: data/installer.metainfo.xml.in:180
-msgid "Improvements:"
-msgstr "Förbättringar:"
-
-#: data/installer.metainfo.xml.in:63 data/installer.metainfo.xml.in:76
-#: data/installer.metainfo.xml.in:90 data/installer.metainfo.xml.in:109
-#: data/installer.metainfo.xml.in:130 data/installer.metainfo.xml.in:144
-#: data/installer.metainfo.xml.in:157 data/installer.metainfo.xml.in:173
-#: data/installer.metainfo.xml.in:185
-msgid "Updated translations"
-msgstr "Uppdaterade översättningar"
-
-#: data/installer.metainfo.xml.in:75 data/installer.metainfo.xml.in:108
-msgid "Improve screen reader support"
-msgstr "Förbättra stödet för skärmläsare"
-
-#: data/installer.metainfo.xml.in:104
 msgid ""
-"Sort language variants alphabetically and automatically select main variant "
-"by default"
+"Step by step installer for Oculus Desktop. It deploys the Oculus Desktop "
+"bootc image to your disk, with optional LUKS2 disk encryption, and the "
+"system keeps updating from the Oculus Desktop image registry afterwards."
 msgstr ""
-"Sortera språkvarianter i alfabetisk ordning och välj automatiskt "
-"huvudvariant som standard"
 
-#: data/installer.metainfo.xml.in:105
-msgid "Provide more feedback for invalid values when doing a custom install"
+#: data/installer.metainfo.xml.in:13
+msgid "Based on upstream work by elementary, Inc."
 msgstr ""
-"Ge mer återkoppling för ogiltiga värden när du gör en anpassad installation"
 
-#: data/installer.metainfo.xml.in:106
-msgid "Battery warning is sent as a notification instead of an infobar"
-msgstr "Batterivarning skickas som ett meddelande istället för en inforad"
-
-#: data/installer.metainfo.xml.in:107
-msgid "Update post-install driver installation instructions"
-msgstr ""
-"Uppdatera instruktioner för installation av drivrutiner efter installationen"
-
-#: data/installer.metainfo.xml.in:129
-msgid "Keyboard layout preview is now in a resizable window"
-msgstr ""
-"Förhandsgranskning av tangentbordslayout visas nu i ett fönster som kan "
-"ändras i storlek"
-
-#: data/installer.metainfo.xml.in:143
-msgid "Swipe to navigate back"
-msgstr "Svep för att navigera tillbaka"
-
-#: data/installer.metainfo.xml.in:171
-msgid "Use large icons in views"
-msgstr "Använd stora ikoner i vyerna"
-
-#: data/installer.metainfo.xml.in:172
-msgid "Add a custom icon for Before Installing view"
-msgstr "Lägg till en anpassad ikon för vyn Före installation"
-
-#: data/installer.metainfo.xml.in:182
-msgid "Show an infobar on battery instead of switching to a different page"
-msgstr ""
-"Visa en inforad för batteriet istället för att växla till en annan sida"
-
-#: data/installer.metainfo.xml.in:183
-msgid "Show all system requirements warnings on a single page"
-msgstr "Visa alla varningar för systemkrav på en enda sida"
-
-#: data/installer.metainfo.xml.in:184
-msgid "Warn about installing developer builds"
-msgstr "Varna om installation av utvecklarversioner"
-
-#: data/io.elementary.installer.desktop.in:4
+#: data/com.oculusdesktop.installer.desktop.in:3
 msgid "Install the system"
 msgstr "Installera systemet"
+
+#~ msgid "Install elementary OS"
+#~ msgstr "Installera elementary OS"
+
+#~ msgid "Step by step installer for elementary OS itself."
+#~ msgstr "Steg för steg-installerare för själva elementary OS."
+
+#~ msgid "elementary, Inc."
+#~ msgstr "elementary, Inc."
+
+#~ msgid "Improvements:"
+#~ msgstr "Förbättringar:"
+
+#~ msgid "Updated translations"
+#~ msgstr "Uppdaterade översättningar"
+
+#~ msgid "Improve screen reader support"
+#~ msgstr "Förbättra stödet för skärmläsare"
+
+#~ msgid ""
+#~ "Sort language variants alphabetically and automatically select main "
+#~ "variant by default"
+#~ msgstr ""
+#~ "Sortera språkvarianter i alfabetisk ordning och välj automatiskt "
+#~ "huvudvariant som standard"
+
+#~ msgid "Provide more feedback for invalid values when doing a custom install"
+#~ msgstr ""
+#~ "Ge mer återkoppling för ogiltiga värden när du gör en anpassad "
+#~ "installation"
+
+#~ msgid "Battery warning is sent as a notification instead of an infobar"
+#~ msgstr "Batterivarning skickas som ett meddelande istället för en inforad"
+
+#~ msgid "Update post-install driver installation instructions"
+#~ msgstr ""
+#~ "Uppdatera instruktioner för installation av drivrutiner efter "
+#~ "installationen"
+
+#~ msgid "Keyboard layout preview is now in a resizable window"
+#~ msgstr ""
+#~ "Förhandsgranskning av tangentbordslayout visas nu i ett fönster som kan "
+#~ "ändras i storlek"
+
+#~ msgid "Swipe to navigate back"
+#~ msgstr "Svep för att navigera tillbaka"
+
+#~ msgid "Use large icons in views"
+#~ msgstr "Använd stora ikoner i vyerna"
+
+#~ msgid "Add a custom icon for Before Installing view"
+#~ msgstr "Lägg till en anpassad ikon för vyn Före installation"
+
+#~ msgid "Show an infobar on battery instead of switching to a different page"
+#~ msgstr ""
+#~ "Visa en inforad för batteriet istället för att växla till en annan sida"
+
+#~ msgid "Show all system requirements warnings on a single page"
+#~ msgstr "Visa alla varningar för systemkrav på en enda sida"
+
+#~ msgid "Warn about installing developer builds"
+#~ msgstr "Varna om installation av utvecklarversioner"
 
 #~ msgid "system-os-installer"
 #~ msgstr "system-os-installer"
