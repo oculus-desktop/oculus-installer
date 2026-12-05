@@ -377,12 +377,20 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string boot = partition_path (disk, 2);
         string root = partition_path (disk, 3);
 
+        scratch_part = partition_path (disk, 4);
+
+        // A previous install leaves a swap signature on partition 4 (mkfs.ext4 doesn't clear it), and systemd
+        // may have activated it. Release and wipe every new partition before formatting.
+        run ({ "swapoff", scratch_part }, null, out ignored);
+        foreach (unowned string part in new string[] { efi, boot, root, scratch_part }) {
+            run_checked ({ "wipefs", "--all", "--force", part });
+        }
+
         run_checked ({ "mkfs.fat", "-F", "32", "-n", "EFI", efi });
         run_checked ({ "mkfs.ext4", "-F", "-L", "boot", boot });
-        scratch_part = partition_path (disk, 4);
         run_checked ({ "mkfs.ext4", "-F", "-L", "scratch", scratch_part });
         GLib.DirUtils.create_with_parents (SCRATCH_DIR, 0755);
-        run_checked ({ "mount", scratch_part, SCRATCH_DIR });
+        run_checked ({ "mount", "-t", "ext4", scratch_part, SCRATCH_DIR });
         // bootc (through the skopeo proxy it starts in the host mount namespace) unpacks layers into the live
         // system's /var/tmp, which is RAM backed and far too small; point it at the scratch partition.
         run_checked ({ "mount", "--bind", SCRATCH_DIR, "/var/tmp" });
@@ -458,6 +466,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
     private void format (string path, FileSystem fs, string mount_point) throws GLib.Error {
         string label = mount_point == "/" ? "oculus-root" : (mount_point == "/boot" ? "boot" : "EFI");
+        run_checked ({ "wipefs", "--all", "--force", path });
         switch (fs) {
             case FileSystem.BTRFS:
                 run_checked ({ "mkfs.btrfs", "--force", "--label", label, path });
