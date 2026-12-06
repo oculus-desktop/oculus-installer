@@ -15,6 +15,11 @@ Changes are kept downstream; elementary does not accept AI-assisted patches.
 | EFI System Partition | 512 MiB | FAT32 | `/mnt/sysroot/boot/efi` |
 | `/boot` | 1 GiB | ext4 | `/mnt/sysroot/boot` |
 | root | rest | btrfs, optionally inside LUKS2 | `/mnt/sysroot` |
+| scratch (temporary) | 24 GiB | ext4 | holds the downloaded image during install; deleted afterwards and merged into root |
+
+Custom layouts must include a swap partition of at least 20 GiB. It is used as scratch space while the image is
+downloaded (the peak is about 13.7 GiB) and is turned back into swap afterwards. The download is refused up front
+if less than 16 GiB are free on the scratch space.
 
 ## Building and testing (Fedora 45)
 

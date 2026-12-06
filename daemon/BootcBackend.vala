@@ -30,11 +30,26 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private const string POLKIT_ACTION = "com.oculusdesktop.installer.install";
     private const string SYSROOT = "/mnt/sysroot";
     private const string SCRATCH_DIR = "/run/oculus-installer/scratch";
-    // The image is pulled onto this partition while it is deployed (bootc unpacks layers there, and the live
-    // system's RAM is far too small); afterwards it becomes swap.
-    private const uint64 SWAP_MIB = 12288;
+    // The image is pulled onto this trailing partition while it is deployed (podman stores the layers there, and
+    // the live system's RAM is far too small). It must hold the uncompressed layers plus podman's staging copies.
+    // Once the install succeeded the partition is deleted and the root partition grows into the space, so the
+    // size only matters while installing. Swap is zram (zram-generator-defaults in the os-image), as on Fedora
+    // Workstation. Measured with os-image:latest (Dec 2026): 4.2 GB compressed, 9.7 GB unpacked; the pull peaked at
+    // 12.3 GiB on a host and 13.7 GiB on the ext4 scratch in a VM (the old 12 GiB partition ran out), so 24 GiB leaves room for growth.
+    private const uint64 SCRATCH_MIB = 24576;
+    private const uint64 ROOT_MIN_MIB = 16384;
+    // Custom layouts use their swap partition as scratch. The measured pull peak is 12.3 GiB (see above); require
+    // some headroom, and refuse to start a download that cannot fit.
+    // Observed in a 4 GB VM (Dec 2026): the pull peaked at 13.7 GiB of the scratch partition.
+    private const uint64 CUSTOM_SCRATCH_MIN_MIB = 20480;
+    private const uint64 PULL_PEAK_MIB = 16384;
     private const string IMGREF_FILE = "/usr/lib/oculus-installer/imgref";
     private string? scratch_part = null;
+    private string? layout_disk = null;
+    private string? layout_root_part = null;
+    private string? layout_root_device = null;
+    // Set once the partition table was rewritten: scratch_part no longer exists, so it must not be touched again
+    private bool table_rewritten = false;
     private const string ROOT_MAPPER = "oculus-root";
     private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
     private const uint64 EFI_MIB = 512;
@@ -54,7 +69,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     }
 
     public uint64 get_minimum_disk_size () throws GLib.Error {
-        return 20 * Application.ONE_GB;
+        // ESP + /boot + the temporary scratch partition + a root that can hold the deployed image
+        uint64 mib = EFI_MIB + BOOT_MIB + SCRATCH_MIB + ROOT_MIN_MIB;
+        return mib * 1024 * 1024;
     }
 
     public DiskInfo get_disks (bool get_partitions = false) throws GLib.Error {
@@ -448,6 +465,21 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             throw new GLib.IOError.INVALID_ARGUMENT ("A root partition and an EFI System Partition are required");
         }
 
+        string scratch = "";
+        foreach (unowned Mount m in mounts) {
+            if (m.filesystem == FileSystem.SWAP) {
+                scratch = m.partition_path;
+                break;
+            }
+        }
+
+        if (scratch == "" || device_size_mib (scratch) < CUSTOM_SCRATCH_MIN_MIB) {
+            throw new GLib.IOError.INVALID_ARGUMENT (
+                "A swap partition of at least %s GiB is required: the system image is downloaded to it during the installation"
+                    .printf ((CUSTOM_SCRATCH_MIN_MIB / 1024).to_string ())
+            );
+        }
+
         if (root_on_luks && !has_boot) {
             throw new GLib.IOError.INVALID_ARGUMENT ("An encrypted root requires an unencrypted /boot partition");
         }
@@ -485,6 +517,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private void prepare_default_layout (string disk, string? password, out LuksSpec[] luks) throws GLib.Error {
         LuksSpec[] specs = {};
         luks = {};
+        layout_root_device = null;
         emit_status (Step.PARTITION, 0);
         emit_log (LogLevel.INFO, "Erasing %s".printf (disk));
 
@@ -505,10 +538,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             "sgdisk",
             "--new=1:0:+%lluM".printf (EFI_MIB), "--typecode=1:EF00", "--change-name=1:EFI System Partition",
             "--new=2:0:+%lluM".printf (BOOT_MIB), "--typecode=2:8300", "--change-name=2:boot",
-            "--new=3:0:-%lluM".printf (SWAP_MIB), password != null ? "--typecode=3:8309" : "--typecode=3:8300", "--change-name=3:root",
-            // Last partition: scratch space while the image is deployed (bootc unpacks layers into /var/tmp and the
-            // live system's RAM is too small for that), turned into swap afterwards (systemd auto-activates it).
-            "--new=4:0:0", "--typecode=4:8200", "--change-name=4:swap",
+            "--new=3:0:-%lluM".printf (SCRATCH_MIB), password != null ? "--typecode=3:8309" : "--typecode=3:8300", "--change-name=3:root",
+            // Last partition: scratch space while the image is downloaded and deployed (the live system's RAM is
+            // too small for that). It is removed and merged into root once the install has succeeded.
+            "--new=4:0:0", "--typecode=4:8300", "--change-name=4:scratch",
             disk
         });
 
@@ -522,9 +555,11 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string root = partition_path (disk, 3);
 
         scratch_part = partition_path (disk, 4);
+        layout_disk = disk;
+        layout_root_part = root;
 
-        // A previous install leaves a swap signature on partition 4 (mkfs.ext4 doesn't clear it), and systemd
-        // may have activated it. Release and wipe every new partition before formatting.
+        // A previous install (older installers made this partition swap) leaves a swap signature on partition 4
+        // (mkfs.ext4 doesn't clear it), and systemd may have activated it. Release and wipe every new partition before formatting.
         run ({ "swapoff", scratch_part }, null, out ignored);
         foreach (unowned string part in new string[] { efi, boot, root, scratch_part }) {
             run_checked ({ "wipefs", "--all", "--force", part });
@@ -532,12 +567,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         run_checked ({ "mkfs.fat", "-F", "32", "-n", "EFI", efi });
         run_checked ({ "mkfs.ext4", "-F", "-L", "boot", boot });
-        run_checked ({ "mkfs.ext4", "-F", "-L", "scratch", scratch_part });
-        GLib.DirUtils.create_with_parents (SCRATCH_DIR, 0755);
-        run_checked ({ "mount", "-t", "ext4", scratch_part, SCRATCH_DIR });
-        // bootc (through the skopeo proxy it starts in the host mount namespace) unpacks layers into the live
-        // system's /var/tmp, which is RAM backed and far too small; point it at the scratch partition.
-        run_checked ({ "mount", "--bind", SCRATCH_DIR, "/var/tmp" });
+        setup_scratch (scratch_part);
         emit_status (Step.PARTITION, 50);
 
         string root_device = root;
@@ -547,6 +577,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             run_checked ({ "cryptsetup", "open", "--type", "luks2", "--key-file=-", root, ROOT_MAPPER }, password);
             opened_mappers += ROOT_MAPPER;
             root_device = "/dev/mapper/" + ROOT_MAPPER;
+            layout_root_device = root_device;
 
             string uuid;
             run_checked ({ "cryptsetup", "luksUUID", root }, null, out uuid);
@@ -561,6 +592,30 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         emit_status (Step.PARTITION, 100);
     }
 
+    /** Formats and mounts the scratch partition and points the live system's temporary directory at it. */
+    private void setup_scratch (string device) throws GLib.Error {
+        // Copy first: callers pass the scratch_part field itself, and assigning it releases the string `device` points to
+        string part = device.dup ();
+        scratch_part = part;
+        run_checked ({ "mkfs.ext4", "-F", "-m", "0", "-L", "scratch", part });
+        GLib.DirUtils.create_with_parents (SCRATCH_DIR, 0755);
+        run_checked ({ "mount", "-t", "ext4", part, SCRATCH_DIR });
+        // bootc (through the skopeo proxy it starts in the host mount namespace) unpacks layers into the live
+        // system's /var/tmp, which is RAM backed and far too small; point it at the scratch partition.
+        run_checked ({ "mount", "--bind", SCRATCH_DIR, "/var/tmp" });
+    }
+
+    private static uint64 device_size_mib (string path) {
+        try {
+            var process = new GLib.Subprocess (GLib.SubprocessFlags.STDOUT_PIPE, "blockdev", "--getsize64", path);
+            string output;
+            process.communicate_utf8 (null, null, out output, null);
+            return uint64.parse (output.strip ()) / (1024 * 1024);
+        } catch (GLib.Error e) {
+            return 0;
+        }
+    }
+
     private void prepare_custom_layout (Mount[] mounts, LuksCredentials[] credentials, out LuksSpec[] luks) throws GLib.Error {
         LuksSpec[] specs = {};
         luks = {};
@@ -569,9 +624,14 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string root = "";
         string boot = "";
         string efi = "";
+        string scratch = "";
 
         foreach (unowned Mount m in mounts) {
             if (m.filesystem == FileSystem.SWAP) {
+                if (scratch == "") {
+                    scratch = m.partition_path;
+                }
+
                 continue;
             }
 
@@ -601,6 +661,13 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
                 throw new GLib.IOError.INVALID_ARGUMENT ("The encrypted root partition was not unlocked");
             }
         }
+
+        // The swap partition doubles as scratch space while the image is downloaded, and becomes swap again
+        // afterwards (cleanup). validate_custom_layout made sure it exists and is large enough.
+        string ignored;
+        run ({ "swapoff", scratch }, null, out ignored);
+        run_checked ({ "wipefs", "--all", "--force", scratch });
+        setup_scratch (scratch);
 
         emit_status (Step.PARTITION, 50);
         mount_sysroot (root, boot, efi);
@@ -712,7 +779,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         emit_status (Step.CONFIGURE, 100);
 
         emit_status (Step.BOOTLOADER, 0);
-        cleanup ();
+        cleanup (true);
         emit_status (Step.BOOTLOADER, 90);
     }
 
@@ -722,6 +789,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             throw new GLib.IOError.FAILED ("No scratch space for the download");
         }
 
+        check_scratch_space ();
+
         string storage = SCRATCH_DIR + "/containers";
         GLib.DirUtils.create_with_parents (storage, 0755);
         GLib.DirUtils.create_with_parents ("/var/lib/containers", 0755);
@@ -729,10 +798,32 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         containers_mounted = true;
 
         emit_log (LogLevel.INFO, "Downloading %s".printf (imgref));
-        stream ({ "podman", "pull", imgref }, Step.EXTRACT, 0, 45);
+        try {
+            stream ({ "podman", "pull", imgref }, Step.EXTRACT, 0, 45);
+        } catch (GLib.Error e) {
+            // The raw c/storage error ("exhausting input failed ... no space left on device") says nothing about
+            // which disk is full or what to do about it.
+            string free;
+            if (run ({ "df", "--block-size=1M", "--output=avail", SCRATCH_DIR }, null, out free) == 0) {
+                emit_log (LogLevel.ERROR, "Scratch space left after the failed download: %s MiB".printf (free.replace ("Avail", "").strip ()));
+            }
+
+            throw e;
+        }
     }
 
     private bool containers_mounted = false;
+
+    /** Fails with a readable message instead of a c/storage "no space left on device" halfway through the pull. */
+    private void check_scratch_space () throws GLib.Error {
+        var info = GLib.File.new_for_path (SCRATCH_DIR).query_filesystem_info (GLib.FileAttribute.FILESYSTEM_FREE);
+        uint64 free_mib = info.get_attribute_uint64 (GLib.FileAttribute.FILESYSTEM_FREE) / (1024 * 1024);
+        if (free_mib < PULL_PEAK_MIB) {
+            throw new GLib.IOError.FAILED (
+                "Not enough scratch space to download the system image: %s MiB free, %s MiB needed".printf (free_mib.to_string (), PULL_PEAK_MIB.to_string ())
+            );
+        }
+    }
 
     private void configure_system (InstallConfig config) throws GLib.Error {
         // bootc finalizes the deployment by leaving the target filesystem read-only
@@ -799,27 +890,124 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         return null;
     }
 
-    private void cleanup () {
+    private void cleanup (bool installed = false) {
         string ignored;
         run ({ "sync" }, null, out ignored);
+
+        // The scratch partition is only needed while installing. Release it, then give its space to root (the
+        // target filesystem must still be mounted for the online resize).
+        bool reclaimed = false;
+        if (scratch_part != null) {
+            if (containers_mounted) {
+                run ({ "umount", "/var/lib/containers" }, null, out ignored);
+                containers_mounted = false;
+            }
+
+            run ({ "umount", "/var/tmp" }, null, out ignored);
+            run ({ "umount", SCRATCH_DIR }, null, out ignored);
+
+            if (installed) {
+                reclaimed = reclaim_scratch ();
+            }
+
+            if (!reclaimed && !table_rewritten) {
+                // Nothing was changed: keep the space as swap
+                run ({ "mkswap", "--force", "--label", "swap", scratch_part }, null, out ignored);
+            } else if (!reclaimed) {
+                // The partition table already gives this space to root; writing a swap signature there would corrupt
+                // the filesystem once it grows into it. Leave it alone.
+                emit_log (LogLevel.WARN, "The scratch space could not be merged into the root partition; run 'btrfs filesystem resize max /' after the first boot");
+            }
+        }
+
         run ({ "umount", "--recursive", SYSROOT }, null, out ignored);
         if (containers_mounted) {
             run ({ "umount", "/var/lib/containers" }, null, out ignored);
             containers_mounted = false;
         }
 
-        if (scratch_part != null) {
-            run ({ "umount", "/var/tmp" }, null, out ignored);
-            run ({ "umount", SCRATCH_DIR }, null, out ignored);
-            run ({ "mkswap", "--force", "--label", "swap", scratch_part }, null, out ignored);
-            scratch_part = null;
-        }
+        scratch_part = null;
+        table_rewritten = false;
+        layout_disk = null;
+        layout_root_part = null;
+        layout_root_device = null;
 
         foreach (unowned string mapper in opened_mappers) {
             run ({ "cryptsetup", "close", mapper }, null, out ignored);
         }
 
         opened_mappers = {};
+    }
+
+    /**
+     * Deletes the scratch partition (the last one) and grows the root partition, the LUKS container and the
+     * btrfs filesystem into the space it occupied. Returns false, with nothing changed, if that is not possible.
+     */
+    private bool reclaim_scratch () {
+        if (layout_disk == null || layout_root_part == null) {
+            return false;
+        }
+
+        string disk = layout_disk;
+
+        try {
+            string info;
+            run_checked ({ "sgdisk", "--info=3", disk }, null, out info);
+
+            string? first_sector = null;
+            string? type_code = null;
+            string? part_guid = null;
+            foreach (unowned string line in info.split ("\n")) {
+                if (line.has_prefix ("First sector:")) {
+                    first_sector = line.split (" ")[2];
+                } else if (line.has_prefix ("Partition GUID code:")) {
+                    type_code = line.split (" ")[3];
+                } else if (line.has_prefix ("Partition unique GUID:")) {
+                    part_guid = line.split (":")[1].strip ();
+                }
+            }
+
+            if (first_sector == null || type_code == null || part_guid == null
+                || !Regex.match_simple ("^[0-9]+$", first_sector)
+                || !Regex.match_simple ("^[0-9A-Fa-f-]+$", type_code)
+                || !Regex.match_simple ("^[0-9A-Fa-f-]+$", part_guid)) {
+                emit_log (LogLevel.WARN, "Could not read the root partition geometry; keeping the scratch partition as swap");
+                return false;
+            }
+
+            emit_log (LogLevel.INFO, "Growing the root partition into the scratch space");
+
+            // One sgdisk invocation writes one table: root keeps its start sector, type, name and unique GUID
+            run_checked ({
+                "sgdisk",
+                "--delete=4", "--delete=3",
+                "--new=3:%s:0".printf (first_sector),
+                "--typecode=3:%s".printf (type_code),
+                "--partition-guid=3:%s".printf (part_guid),
+                "--change-name=3:root",
+                disk
+            });
+
+            table_rewritten = true;
+
+            // The kernel still lists partition 4, which overlaps the grown partition 3 and makes it refuse the
+            // resize. Drop it first, then resize the (mounted or LUKS-mapped) root partition in place.
+            string ignored;
+            run ({ "partx", "--delete", "--nr", "4", disk }, null, out ignored);
+            run_checked ({ "partx", "--update", "--nr", "3", disk });
+            run ({ "udevadm", "settle" }, null, out ignored);
+
+            if (layout_root_device != null) {
+                run_checked ({ "cryptsetup", "resize", GLib.Path.get_basename (layout_root_device) });
+            }
+
+            run_checked ({ "mount", "-o", "remount,rw", SYSROOT });
+            run_checked ({ "btrfs", "filesystem", "resize", "max", SYSROOT });
+            return true;
+        } catch (GLib.Error e) {
+            emit_log (LogLevel.WARN, "Could not reclaim the scratch space: %s".printf (e.message));
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------ process helpers
