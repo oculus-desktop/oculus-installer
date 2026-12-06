@@ -50,6 +50,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private string? layout_root_device = null;
     // Set once the partition table was rewritten: scratch_part no longer exists, so it must not be touched again
     private bool table_rewritten = false;
+    // Needed to resize the unlocked LUKS container after the install; kept in memory only and cleared in cleanup()
+    private string? layout_password = null;
     private const string ROOT_MAPPER = "oculus-root";
     private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
     private const uint64 EFI_MIB = 512;
@@ -573,6 +575,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string root_device = root;
         if (password != null) {
             emit_log (LogLevel.INFO, "Creating LUKS2 container on %s".printf (root));
+            layout_password = password;
             run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file=-", root }, password);
             run_checked ({ "cryptsetup", "open", "--type", "luks2", "--key-file=-", root, ROOT_MAPPER }, password);
             opened_mappers += ROOT_MAPPER;
@@ -916,7 +919,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             } else if (!reclaimed) {
                 // The partition table already gives this space to root; writing a swap signature there would corrupt
                 // the filesystem once it grows into it. Leave it alone.
-                emit_log (LogLevel.WARN, "The scratch space could not be merged into the root partition; run 'btrfs filesystem resize max /' after the first boot");
+                emit_log (LogLevel.WARN, "The scratch space could not be merged into the root partition; the partition was enlarged, grow the encrypted container (if any) and the filesystem after the first boot");
             }
         }
 
@@ -928,6 +931,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         scratch_part = null;
         table_rewritten = false;
+        layout_password = null;
         layout_disk = null;
         layout_root_part = null;
         layout_root_device = null;
@@ -998,7 +1002,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             run ({ "udevadm", "settle" }, null, out ignored);
 
             if (layout_root_device != null) {
-                run_checked ({ "cryptsetup", "resize", GLib.Path.get_basename (layout_root_device) });
+                // Resizing an unlocked LUKS2 container needs the passphrase again
+                run_checked ({ "cryptsetup", "resize", "--key-file=-", GLib.Path.get_basename (layout_root_device) }, layout_password);
             }
 
             run_checked ({ "mount", "-o", "remount,rw", SYSROOT });
