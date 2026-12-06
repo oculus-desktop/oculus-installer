@@ -322,12 +322,27 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         });
     }
 
+    /* A locale without a charset (en_US) is ISO-8859-1 for glibc, which garbles the UTF-8 output of
+     * every program (flatpak, apt-style progress bars, ...), so always ask for the UTF-8 variant. */
+    private static string with_utf8_charset (string locale) {
+        if (locale.contains (".")) {
+            return locale;
+        }
+
+        int modifier = locale.index_of_char ('@');
+        if (modifier >= 0) {
+            return locale.substring (0, modifier) + ".UTF-8" + locale.substring (modifier);
+        }
+
+        return locale + ".UTF-8";
+    }
+
     public void set_demo_mode_locale (string locale) throws GLib.Error {
         if (!Regex.match_simple ("^[A-Za-z0-9_.@-]+$", locale)) {
             throw new GLib.IOError.INVALID_ARGUMENT ("Invalid locale");
         }
 
-        GLib.FileUtils.set_contents ("/etc/locale.conf", "LANG=%s\n".printf (locale));
+        GLib.FileUtils.set_contents ("/etc/locale.conf", "LANG=%s\n".printf (with_utf8_charset (locale)));
     }
 
     public void trigger_demo_mode () throws GLib.Error {
@@ -842,7 +857,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         emit_log (LogLevel.INFO, "Configuring %s".printf (etc));
 
         if (Regex.match_simple ("^[A-Za-z0-9_.@-]+$", config.lang)) {
-            GLib.FileUtils.set_contents (etc + "/locale.conf", "LANG=%s\n".printf (config.lang));
+            GLib.FileUtils.set_contents (etc + "/locale.conf", "LANG=%s\n".printf (with_utf8_charset (config.lang)));
             label_file (etc + "/locale.conf", "locale_t");
         }
 
