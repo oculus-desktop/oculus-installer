@@ -78,7 +78,7 @@ namespace Utils {
         if (Installer.App.test_mode) {
             critical (_("Test mode switch user"));
         } else {
-            // This touches the file `/var/lib/lightdm/demo-mode`, which signals to the greeter that the next session it launches
+            // This touches the file `/run/oculus-live/demo-mode`, which signals to the greeter that the next session it launches
             // should be the live (demo) session. If this file doesn't exist, it just relaunches the installer session
             Installer.Daemon.get_default ().trigger_demo_mode.begin ((obj, res) => {
                 try {
