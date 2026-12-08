@@ -29,10 +29,10 @@ jobs:
       - name: Install build dependencies
         run: |
           dnf -y install meson ninja-build vala gcc gettext desktop-file-utils libappstream-glib \
-            pkgconfig'(gtk4)' pkgconfig'(gtk4-wayland)' pkgconfig'(gtk4-x11)' pkgconfig'(gee-0.8)' \
+            pkgconfig'(gtk4)' pkgconfig'(gtk4-wayland)' pkgconfig'(gee-0.8)' \
             pkgconfig'(granite-7)' pkgconfig'(libadwaita-1)' pkgconfig'(json-glib-1.0)' pkgconfig'(libnm)' \
             pkgconfig'(xkbregistry)' pkgconfig'(pwquality)' pkgconfig'(pantheon-wayland-1)' \
-            pkgconfig'(cairo)' pkgconfig'(pangocairo)' pkgconfig'(systemd)' pkgconfig'(x11)' iso-codes-devel xorg-x11-server-Xvfb \
+            pkgconfig'(cairo)' pkgconfig'(pangocairo)' pkgconfig'(systemd)' iso-codes-devel xorg-x11-server-Xvfb \
             gnome-settings-daemon gsettings-desktop-schemas
 
       - name: Configure

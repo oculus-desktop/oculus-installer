@@ -16,7 +16,6 @@ glib_dep = dependency('glib-2.0', version: '>=2.74')
 gobject_dep = dependency('gobject-2.0')
 gtk_dep = dependency('gtk4', version: '>=4.14') # Gtk.Accessible.announce
 gtk_wayland_dep = dependency('gtk4-wayland')
-gtk_x11_dep = dependency('gtk4-x11')
 cairo_dep = dependency('cairo')
 pangocairo_dep = dependency('pangocairo')
 m_dep = meson.get_compiler('c').find_library('m', required: false)
@@ -30,7 +29,6 @@ xkbregistry_dep = dependency('xkbregistry')
 pwquality_dep = dependency('pwquality')
 pantheon_wayland_dep = dependency('pantheon-wayland-1')
 systemd_dep = dependency('systemd')
-x11_dep = dependency('x11')
 
 asresources = gnome.compile_resources(
     'as-resources', 'data/' + meson.project_name() + '.gresource.xml',
