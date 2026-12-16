@@ -157,8 +157,9 @@ public class ProgressView : Adw.NavigationPage {
                 yield daemon.install_with_default_disk_layout (
                     config,
                     current_config.disk,
-                    current_config.encryption_password != null,
-                    current_config.encryption_password ?? ""
+                    current_config.tpm_unlock || current_config.encryption_password != null,
+                    current_config.encryption_password ?? "",
+                    current_config.tpm_unlock
                 );
             } catch (Error e) {
                 log_helper.log_func (InstallerDaemon.LogLevel.ERROR, e.message);

@@ -214,12 +214,12 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         var progress_view = new ProgressView ();
 
         progress_view.on_success.connect (() => {
-            var success_view = new SuccessView ();
-            navigation_view.push (success_view);
-
-            success_view.shown.connect (() => {
-                 navigation_view.replace ({ success_view });
-            });
+            unowned var configuration = Configuration.get_default ();
+            if (configuration.mounts == null && configuration.tpm_unlock) {
+                load_recovery_key_view.begin ();
+            } else {
+                load_success_view ();
+            }
         });
 
         progress_view.on_error.connect (() => {
@@ -232,6 +232,32 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
 
         navigation_view.push (progress_view);
         progress_view.start_installation ();
+    }
+
+    private async void load_recovery_key_view () {
+        string key = "";
+        try {
+            key = yield Installer.Daemon.get_default ().get_recovery_key ();
+        } catch (GLib.Error e) {
+            critical ("Unable to get the recovery key: %s", e.message);
+        }
+
+        var recovery_key_view = new RecoveryKeyView (key);
+        recovery_key_view.next_step.connect (load_success_view);
+        recovery_key_view.shown.connect (() => {
+            navigation_view.replace ({ recovery_key_view });
+        });
+        navigation_view.push (recovery_key_view);
+    }
+
+    // The success view restarts the computer on a timer, so it must only be created once nothing else is waiting
+    private void load_success_view () {
+        var success_view = new SuccessView ();
+        navigation_view.push (success_view);
+
+        success_view.shown.connect (() => {
+            navigation_view.replace ({ success_view });
+        });
     }
 
     private void load_error_view (string log) {

@@ -26,6 +26,7 @@ vala_files = [
     'Views/NetworkView.vala',
     'Views/PartitioningView.vala',
     'Views/ProgressView.vala',
+    'Views/RecoveryKeyView.vala',
     'Views/TryInstallView.vala',
     'Views/SuccessView.vala',
     'Widgets/DecryptMenu.vala',

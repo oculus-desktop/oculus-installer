@@ -31,9 +31,11 @@ public class Installer.Daemon {
 
         public async abstract InstallerDaemon.DiskInfo get_disks (bool get_partitions = false) throws GLib.Error;
         public async abstract uint64 get_minimum_disk_size () throws GLib.Error;
+        public async abstract bool get_tpm_unlock_available () throws GLib.Error;
+        public async abstract string get_recovery_key () throws GLib.Error;
         public async abstract int decrypt_partition (string path, string pv, string password) throws GLib.Error;
         public async abstract InstallerDaemon.Disk get_logical_device (string pv) throws GLib.Error;
-        public async abstract void install_with_default_disk_layout (InstallerDaemon.InstallConfig config, string disk, bool encrypt, string encryption_password) throws GLib.Error;
+        public async abstract void install_with_default_disk_layout (InstallerDaemon.InstallConfig config, string disk, bool encrypt, string encryption_password, bool tpm_unlock) throws GLib.Error;
         public async abstract void install_with_custom_disk_layout (InstallerDaemon.InstallConfig config, InstallerDaemon.Mount[] disk_config, InstallerDaemon.LuksCredentials[] luks) throws GLib.Error;
         public async abstract void set_demo_mode_locale (string locale) throws GLib.Error;
         public async abstract void trigger_demo_mode () throws GLib.Error;
@@ -113,12 +115,28 @@ public class Installer.Daemon {
         return yield daemon.get_minimum_disk_size ();
     }
 
-    public async void install_with_default_disk_layout (InstallerDaemon.InstallConfig config, string disk, bool encrypt, string encryption_password) throws GLib.Error {
+    public async bool get_tpm_unlock_available () throws GLib.Error {
         if (daemon == null) {
             throw new GLib.IOError.FAILED ("Not connected to installer daemon");
         }
 
-        yield daemon.install_with_default_disk_layout (config, disk, encrypt, encryption_password);
+        return yield daemon.get_tpm_unlock_available ();
+    }
+
+    public async string get_recovery_key () throws GLib.Error {
+        if (daemon == null) {
+            throw new GLib.IOError.FAILED ("Not connected to installer daemon");
+        }
+
+        return yield daemon.get_recovery_key ();
+    }
+
+    public async void install_with_default_disk_layout (InstallerDaemon.InstallConfig config, string disk, bool encrypt, string encryption_password, bool tpm_unlock) throws GLib.Error {
+        if (daemon == null) {
+            throw new GLib.IOError.FAILED ("Not connected to installer daemon");
+        }
+
+        yield daemon.install_with_default_disk_layout (config, disk, encrypt, encryption_password, tpm_unlock);
     }
 
     public async void install_with_custom_disk_layout (InstallerDaemon.InstallConfig config, InstallerDaemon.Mount[] disk_config, InstallerDaemon.LuksCredentials[] luks) throws GLib.Error {

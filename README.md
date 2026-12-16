@@ -15,11 +15,15 @@ Changes are kept downstream; elementary does not accept AI-assisted patches.
 | EFI System Partition | 512 MiB | FAT32 | `/mnt/sysroot/boot/efi` |
 | `/boot` | 1 GiB | ext4 | `/mnt/sysroot/boot` |
 | root | rest | btrfs, optionally inside LUKS2 | `/mnt/sysroot` |
-| scratch (temporary) | 24 GiB | ext4 | holds the downloaded image during install; deleted afterwards and merged into root |
 
-Custom layouts must include a swap partition of at least 20 GiB. It is used as scratch space while the image is
-downloaded (the peak is about 13.7 GiB) and is turned back into swap afterwards. The download is refused up front
-if less than 16 GiB are free on the scratch space.
+While installing, the image is downloaded into `.oculus-scratch` on the new root filesystem and the directory is
+deleted after deployment (the pull peaks at about 13.7 GiB; the deployed system takes about 9.5 GiB). The root
+partition must be at least 28 GiB, with 24 GiB free when the download starts. Custom layouts have the same root
+requirement; a swap partition is not needed.
+
+With encryption, the root is unlocked by a passphrase, or automatically by the computer's TPM 2.0 (offered only
+with Secure Boot on, automatic layout only). The TPM choice shows a recovery key after installing. It protects a
+drive that is removed or discarded, not a computer that is stolen whole.
 
 ## Building and testing (Fedora 45)
 

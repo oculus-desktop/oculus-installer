@@ -22,6 +22,7 @@ public class EncryptView : AbstractInstallerView {
     private Gtk.Button encrypt_button;
     private Granite.ValidatedEntry confirm_entry;
     private ValidatedEntry pw_entry;
+    private Gtk.CheckButton tpm_check;
     private Gtk.LevelBar pw_levelbar;
 
     private const string SKIP_STRING = _("Don’t Encrypt");
@@ -110,6 +111,26 @@ public class EncryptView : AbstractInstallerView {
         confirm_entry_revealer = new ErrorRevealer (".");
         confirm_entry_revealer.label_widget.add_css_class (Granite.CssClass.ERROR);
 
+        var tpm_label = new Gtk.Label (_("Unlock automatically with this computer’s security chip")) {
+            wrap = true,
+            xalign = 0
+        };
+        var tpm_description = new Gtk.Label (_("No password is needed at startup. This protects a drive that is taken out or thrown away, but not one stolen along with the whole computer.")) {
+            wrap = true,
+            xalign = 0
+        };
+        tpm_description.add_css_class (Granite.CssClass.DIM);
+        tpm_description.add_css_class (Granite.CssClass.SMALL);
+
+        var tpm_text = new Gtk.Box (VERTICAL, 3);
+        tpm_text.append (tpm_label);
+        tpm_text.append (tpm_description);
+
+        tpm_check = new Gtk.CheckButton () {
+            child = tpm_text,
+            visible = false
+        };
+
         var password_box = new Gtk.Box (VERTICAL, 6);
         password_box.append (pw_label);
         password_box.append (pw_entry);
@@ -124,6 +145,7 @@ public class EncryptView : AbstractInstallerView {
 
         content_area.valign = CENTER;
         content_area.append (message_box);
+        content_area.append (tpm_check);
         content_area.append (password_box);
 
         encrypt_button = new Gtk.Button.with_label (_("Set Encryption Password")) {
@@ -143,13 +165,29 @@ public class EncryptView : AbstractInstallerView {
         });
 
         encrypt_button.clicked.connect (() => {
-            Configuration.get_default ().encryption_password = pw_entry.text;
+            unowned var configuration = Configuration.get_default ();
+            configuration.tpm_unlock = tpm_check.active;
+            configuration.encryption_password = tpm_check.active ? null : pw_entry.text;
             next_step ();
         });
 
         next_button.clicked.connect (() => {
+            // Also when coming back after choosing to encrypt
+            unowned var configuration = Configuration.get_default ();
+            configuration.tpm_unlock = false;
+            configuration.encryption_password = null;
             next_step ();
         });
+
+        tpm_check.toggled.connect (() => {
+            password_box.visible = !tpm_check.active;
+            // These rows are about the password, and the first would overstate what the security chip protects
+            message_box.visible = !tpm_check.active;
+            encrypt_button.label = tpm_check.active ? _("Encrypt Drive") : _("Set Encryption Password");
+            update_next_button ();
+        });
+
+        offer_tpm_unlock.begin ();
 
         pw_entry.changed.connect (() => {
             pw_entry.is_valid = check_password ();
@@ -176,6 +214,14 @@ public class EncryptView : AbstractInstallerView {
         });
 
         message_box.add_controller (key_controller);
+    }
+
+    private async void offer_tpm_unlock () {
+        try {
+            tpm_check.visible = yield Installer.Daemon.get_default ().get_tpm_unlock_available ();
+        } catch (GLib.Error e) {
+            debug ("Unlocking with the security chip is not offered: %s", e.message);
+        }
     }
 
     private bool check_password () {
@@ -256,11 +302,7 @@ public class EncryptView : AbstractInstallerView {
     }
 
     private void update_next_button () {
-        if (pw_entry.is_valid && confirm_entry.is_valid) {
-            encrypt_button.sensitive = true;
-        } else {
-            encrypt_button.sensitive = false;
-        }
+        encrypt_button.sensitive = tpm_check.active || (pw_entry.is_valid && confirm_entry.is_valid);
     }
 
     private class ValidatedEntry : Gtk.Entry {
