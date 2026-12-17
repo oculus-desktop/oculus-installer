@@ -27,6 +27,7 @@ public struct InstallerDaemon.Disk {
     uint64 sector_size;
     bool rotational;
     bool removable;
+    string transport;
 
     Partition[] partitions;
 }
@@ -139,6 +140,8 @@ public struct InstallerDaemon.Partition {
     string os_name;
     /** ID_LIKE of that operating system, or "". */
     string os_id_like;
+    /** The partition's GPT name, or "". */
+    string part_name;
 }
 
 public struct InstallerDaemon.InstallConfig {

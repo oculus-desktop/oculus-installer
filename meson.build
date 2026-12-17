@@ -29,6 +29,7 @@ xkbregistry_dep = dependency('xkbregistry')
 pwquality_dep = dependency('pwquality')
 pantheon_wayland_dep = dependency('pantheon-wayland-1')
 systemd_dep = dependency('systemd')
+switchboard_dep = dependency('switchboard-3')
 
 asresources = gnome.compile_resources(
     'as-resources', 'data/' + meson.project_name() + '.gresource.xml',

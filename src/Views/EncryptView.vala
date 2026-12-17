@@ -29,8 +29,11 @@ public class EncryptView : AbstractInstallerView {
 
     private uint announce_timeout_id;
 
-    public EncryptView () {
-        Object (cancellable: true);
+    // A custom layout without a separate /boot can't be encrypted
+    public bool can_encrypt { get; construct; }
+
+    public EncryptView (bool can_encrypt = true) {
+        Object (cancellable: true, can_encrypt: can_encrypt);
     }
 
     construct {
@@ -187,7 +190,18 @@ public class EncryptView : AbstractInstallerView {
             update_next_button ();
         });
 
-        offer_tpm_unlock.begin ();
+        if (can_encrypt) {
+            offer_tpm_unlock.begin ();
+        } else {
+            message_box.visible = false;
+            password_box.visible = false;
+            encrypt_button.visible = false;
+            content_area.prepend (new DescriptionRow (
+                _("To encrypt the drive, go back and also set up a separate /boot partition."),
+                "dialog-information-symbolic",
+                "blue"
+            ));
+        }
 
         pw_entry.changed.connect (() => {
             pw_entry.is_valid = check_password ();

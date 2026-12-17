@@ -104,6 +104,28 @@ public class Installer.DiskView : AbstractInstallerView {
         action_box_end.append (next_button);
     }
 
+    // The same choice as Disks.Drive.icon_name in oculus-settings-disks, which also provides the oculus icons
+    private static unowned string get_icon_name (InstallerDaemon.Disk disk) {
+        if (disk.transport == "mmc" && disk.removable) {
+            return "media-flash";
+        }
+
+        if (disk.transport == "usb") {
+            // Sticks take their storage with them; disks in USB cases do not
+            return disk.removable ? "drive-removable-media-usb" : "oculus-drive-usb";
+        }
+
+        if (disk.removable) {
+            return "drive-removable-media";
+        }
+
+        if (disk.transport == "nvme") {
+            return "oculus-drive-nvme";
+        }
+
+        return disk.rotational ? "drive-harddisk" : "drive-harddisk-solidstate";
+    }
+
     public async void load () {
         uint64 minimum_disk_size;
         DiskButton[] enabled_buttons = {};
@@ -122,23 +144,9 @@ public class Installer.DiskView : AbstractInstallerView {
         foreach (unowned InstallerDaemon.Disk disk in disks.physical_disks) {
             var size = disk.sectors * disk.sector_size;
 
-            // Drives are identifiable by whether they are rotational and/or removable.
-            string icon_name = null;
-            if (disk.removable) {
-                if (disk.rotational) {
-                    icon_name = "drive-harddisk-usb";
-                } else {
-                    icon_name = "drive-removable-media-usb";
-                }
-            } else if (disk.rotational) {
-                icon_name = "drive-harddisk-scsi";
-            } else {
-                icon_name = "drive-harddisk-solidstate";
-            }
-
             var disk_button = new DiskButton (
                 disk.name,
-                icon_name,
+                get_icon_name (disk),
                 disk.device_path,
                 size
             );

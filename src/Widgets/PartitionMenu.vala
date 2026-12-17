@@ -74,6 +74,7 @@ public class Installer.PartitionMenu : Gtk.Popover {
         use_as.append_text (_("Home (/home)"));
         use_as.append_text (_("Boot (%s)").printf (boot_partition));
         use_as.append_text (_("Swap"));
+        use_as.append_text (_("Linux Boot (/boot)"));
         use_as.append_text (_("Custom"));
         use_as.active = 0;
         use_as.bind_property ("visible", use_as_label, "visible");
@@ -155,7 +156,7 @@ public class Installer.PartitionMenu : Gtk.Popover {
             }
 
             var active = use_as.active;
-            bool visible = active == 4;
+            bool visible = active == 5;
 
             custom.visible = visible;
 
@@ -209,7 +210,7 @@ public class Installer.PartitionMenu : Gtk.Popover {
                 int select = 0;
                 if (fs == InstallerDaemon.FileSystem.FAT16 || fs == InstallerDaemon.FileSystem.FAT32) {
                     if (mount_set (boot_partition)) {
-                        select = 4;
+                        select = 5;
                     } else {
                         select = 2;
                     }
@@ -217,7 +218,7 @@ public class Installer.PartitionMenu : Gtk.Popover {
                     select = 3;
                 } else if (mount_set ("/")) {
                     if (mount_set ("/home" )) {
-                        select = 4;
+                        select = 5;
                     } else {
                         select = 1;
                     }
@@ -231,6 +232,25 @@ public class Installer.PartitionMenu : Gtk.Popover {
 
             bottom_revealer.reveal_child = use_partition.active;
         });
+    }
+
+    /* Assigns a partition the Disks page made for this purpose, formatted, as if chosen by hand */
+    public void propose (string mount_point, InstallerDaemon.FileSystem fs) {
+        use_partition.active = true;
+        if (mount_point == "/boot/efi") {
+            use_as.active = 2;
+        } else {
+            use_as.active = mount_point == "/" ? 0 : 4;
+            if (fs == InstallerDaemon.FileSystem.BTRFS) {
+                type.active = 3;
+            } else if (fs == InstallerDaemon.FileSystem.XFS) {
+                type.active = 4;
+            } else {
+                type.active = 0;
+            }
+        }
+
+        format_partition.active = true;
     }
 
     public void unset () {
@@ -258,7 +278,7 @@ public class Installer.PartitionMenu : Gtk.Popover {
             return;
         }
 
-        if (use_as.active == 4 && !custom.text.has_prefix ("/")) {
+        if (use_as.active == 5 && !custom.text.has_prefix ("/")) {
             partition_bar.icon = new ThemedIcon ("dialog-warning-symbolic");
             partition_bar.tooltip_text = _("Custom value must begin with /");
             return;
@@ -325,6 +345,8 @@ public class Installer.PartitionMenu : Gtk.Popover {
                 }
             case 3:
                 return "swap";
+            case 4:
+                return "/boot";
             default:
                 return custom.get_text ();
         }

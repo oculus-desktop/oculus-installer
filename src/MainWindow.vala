@@ -103,12 +103,7 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         navigation_view.push (keyboard_layout_view);
 
         keyboard_layout_view.next_step.connect (() => {
-            if (Utils.can_try_desktop ()) {
-                navigation_view.push (try_install_view);
-            } else {
-                // Installer-only medium: there is no desktop to try
-                try_install_view.next_step ();
-            }
+            navigation_view.push (try_install_view);
         });
 
         try_install_view.custom_step.connect (() => {
@@ -158,6 +153,11 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
     private bool network_ready = false;
 
     private void load_disk_view () {
+        // Left over if a custom layout was chosen first
+        unowned var configuration = Configuration.get_default ();
+        configuration.mounts = null;
+        configuration.luks = null;
+
         var disk_view = new DiskView ();
         navigation_view.push (disk_view);
 
@@ -184,8 +184,8 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         return null;
     }
 
-    private void load_encrypt_view () {
-        var encrypt_view = new EncryptView ();
+    private void load_encrypt_view (bool can_encrypt = true) {
+        var encrypt_view = new EncryptView (can_encrypt);
         encrypt_view.next_step.connect (load_confirm_view);
 
         navigation_view.push (encrypt_view);
@@ -195,11 +195,36 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         var partitioning_view = new PartitioningView ();
         navigation_view.push (partitioning_view);
 
+        partitioning_view.edit_partitions.connect (() => {
+            var editor = new PartitionEditorView ();
+            // Also reached with the keyboard or a gesture, not only with its Done button
+            editor.hidden.connect (() => partitioning_view.reset_view ());
+            navigation_view.push (editor);
+        });
+
         partitioning_view.next_step.connect (() => {
             unowned Configuration config = Configuration.get_default ();
             config.luks = (owned) partitioning_view.luks;
             config.mounts = (owned) partitioning_view.mounts;
-            load_confirm_view ();
+
+            bool has_boot = false;
+            bool already_encrypted = false;
+            foreach (Installer.Mount mount in config.mounts) {
+                if (mount.mount_point == "/boot") {
+                    has_boot = true;
+                } else if (mount.mount_point == "/") {
+                    already_encrypted = mount.partition_path.has_prefix ("/dev/mapper/");
+                }
+            }
+
+            // Forget what was chosen on an earlier pass
+            config.tpm_unlock = false;
+            config.encryption_password = null;
+            if (already_encrypted) {
+                load_confirm_view ();
+            } else {
+                load_encrypt_view (has_boot);
+            }
         });
     }
 
@@ -215,7 +240,7 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
 
         progress_view.on_success.connect (() => {
             unowned var configuration = Configuration.get_default ();
-            if (configuration.mounts == null && configuration.tpm_unlock) {
+            if (configuration.tpm_unlock) {
                 load_recovery_key_view.begin ();
             } else {
                 load_success_view ();

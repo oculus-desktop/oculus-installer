@@ -25,8 +25,12 @@ public class Installer.PartitioningView : AbstractInstallerView {
     private Gtk.Stack load_stack;
     private string required_description;
 
+    public signal void edit_partitions ();
+
     public Gee.ArrayList<Installer.Mount> mounts;
     public Gee.ArrayList<InstallerDaemon.LuksCredentials?> luks;
+    /* Partition path to its menu */
+    private Gee.HashMap<string, Gtk.Popover> menus = new Gee.HashMap<string, Gtk.Popover> ();
 
     public PartitioningView () {
         Object (cancellable: false);
@@ -39,6 +43,8 @@ public class Installer.PartitioningView : AbstractInstallerView {
     }
 
     const uint64 REQUIRED_ESP_SIZE = 256 * 1024 * 1024;
+    // One that is kept as it is, such as the 100 MiB one Windows makes, only needs room for one more loader
+    const uint64 REQUIRED_KEPT_ESP_SIZE = 96 * 1024 * 1024;
 
     construct {
         mounts = new Gee.ArrayList<Installer.Mount> ();
@@ -59,11 +65,11 @@ public class Installer.PartitioningView : AbstractInstallerView {
         switch (bootloader) {
             case MSDOS:
                 // Device is in BIOS mode, so we just require a root partition
-                required_description = _("You must at least select a <b>Root (/)</b> partition.");
+                required_description = _("You must select a <b>Root (/)</b> partition.");
                 break;
             case GPT:
                 // Device is in EFI mode, so we also require a boot partition
-                required_description = _("You must at least select a <b>Root (/)</b> partition and an optional <b>Boot (/boot/efi)</b> partition.");
+                required_description = _("You must select a <b>Root (/)</b> partition and a <b>Boot (/boot/efi)</b> partition.");
                 break;
         }
 
@@ -133,7 +139,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
         load_disks.begin ();
 
         modify_partitions_button = new Gtk.Button.with_label (_("Modify Partitions…"));
-        modify_partitions_button.clicked.connect (() => open_partition_editor ());
+        modify_partitions_button.clicked.connect (() => edit_partitions ());
 
         var back_button = new Gtk.Button.with_label (_("Back")) {
             action_name = "win.back"
@@ -174,28 +180,48 @@ public class Installer.PartitioningView : AbstractInstallerView {
             disk_list.append (get_disk_bar (disk, true));
         }
 
+        assign_proposed (disks.physical_disks);
         load_stack.set_visible_child_name ("disk");
     }
 
-    private void open_partition_editor () {
-        var editor = "gnome-disks";
-        if (Environment.find_program_in_path (editor) == null) {
-            editor = "gparted";
+    /* The names the Disks page gives the partitions of a layout made for installing */
+    private const string[] PROPOSED_NAMES = { "Oculus EFI", "Oculus boot", "Oculus root" };
+    private const string[] PROPOSED_MOUNTS = { "/boot/efi", "/boot", "/" };
+
+    /*
+     * A layout made on the Disks page needs no assigning by hand: one drive carries all of its names, with
+     * nothing installed on them yet. Anything less clear than that is left to the user.
+     */
+    private void assign_proposed (InstallerDaemon.Disk[] disks) {
+        string?[] paths = { null, null, null };
+        InstallerDaemon.FileSystem[] filesystems = { NONE, NONE, NONE };
+        var parent = -1;
+        for (int d = 0; d < disks.length; d++) {
+            foreach (unowned var part in disks[d].partitions) {
+                for (int i = 0; i < PROPOSED_NAMES.length; i++) {
+                    if (part.part_name == PROPOSED_NAMES[i]) {
+                        if (paths[i] != null || (parent != -1 && parent != d) || (part.os_id ?? "") != "") {
+                            return;
+                        }
+
+                        paths[i] = part.device_path;
+                        filesystems[i] = part.filesystem;
+                        parent = d;
+                    }
+                }
+            }
         }
 
-        try {
-            /*
-             * FIXME: GParted provides a .desktop file, so we should use
-             * GLib.AppInfo. However, we need a better way to listen to
-             * partition changes if we do that.
-             */
-            var editor_process = new GLib.Subprocess.newv ({editor}, GLib.SubprocessFlags.NONE);
-            editor_process.wait ();
-        } catch (GLib.Error error) {
-            critical ("could not execute partition editor %s", editor);
+        if (paths[0] == null || paths[1] == null || paths[2] == null) {
+            return;
         }
 
-        reset_view ();
+        for (int i = 0; i < PROPOSED_MOUNTS.length; i++) {
+            var menu = menus[paths[i]] as PartitionMenu;
+            if (menu != null) {
+                menu.propose (PROPOSED_MOUNTS[i], filesystems[i]);
+            }
+        }
     }
 
     public void reset_view () {
@@ -207,6 +233,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
 
         mounts.clear ();
         luks.clear ();
+        menus.clear ();
         next_button.sensitive = false;
         load_disks.begin ();
     }
@@ -221,6 +248,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
                 ((DecryptMenu) partition.menu).decrypted.connect (on_partition_decrypted);
             } else {
                 partition.menu = new PartitionMenu (part.device_path, disk.device_path, part.filesystem, lvm, this.set_mount, this.unset_mount, this.mount_is_set, partition, disk.sector_size);
+                menus[part.device_path] = partition.menu;
             }
 
             partitions.add (partition);
@@ -231,7 +259,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
 
     private void validate_status () {
         uint8 flags = 0;
-        uint8 required = Defined.ROOT;
+        uint8 required = Defined.ROOT | Defined.EFI;
 
         var bootloader = Daemon.get_default ().bootloader_detect ();
         switch (bootloader) {
@@ -262,7 +290,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
         }
 
         debug ("DEBUG: Current Layout:\n" + layout_debug);
-        next_button.sensitive = required in flags;
+        next_button.sensitive = (flags & required) == required;
     }
 
     private void on_partition_decrypted (InstallerDaemon.LuksCredentials credentials) {
@@ -283,7 +311,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
         if (mount.mount_point == "/boot/efi") {
             if (!mount.is_valid_boot_mount ()) {
                 throw new GLib.IOError.FAILED (_("EFI partition has the wrong file system"));
-            } else if ((mount.sectors * mount.sector_size) < REQUIRED_ESP_SIZE) {
+            } else if ((mount.sectors * mount.sector_size) < (mount.should_format () ? REQUIRED_ESP_SIZE : REQUIRED_KEPT_ESP_SIZE)) {
                 throw new GLib.IOError.FAILED (_("EFI partition is too small"));
             }
         } else if (mount.mount_point == "/" && !mount.is_valid_root_mount ()) {
@@ -377,6 +405,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 512,
             rotational = true,
             removable = false,
+            transport = "",
             partitions = {partitions_0, partitions_1}
         };
 
@@ -399,6 +428,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 512,
             rotational = true,
             removable = false,
+            transport = "",
             partitions = {partitions_2}
         };
 
@@ -433,6 +463,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 4096,
             rotational = false,
             removable = false,
+            transport = "",
             partitions = {partitions_3, partitions_4}
         };
 
@@ -491,6 +522,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 512,
             rotational = false,
             removable = false,
+            transport = "",
             partitions = {partitions_5, partitions_6, partitions_7, partitions_8}
         };
 
@@ -525,6 +557,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 512,
             rotational = false,
             removable = false,
+            transport = "",
             partitions = {partitions_9, partitions_10}
         };
 
@@ -559,6 +592,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 512,
             rotational = false,
             removable = false,
+            transport = "",
             partitions = {partitions_11, partitions_12}
         };
 
@@ -593,6 +627,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 512,
             rotational = false,
             removable = false,
+            transport = "",
             partitions = {partitions_13, partitions_14}
         };
 
@@ -639,6 +674,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
             sector_size = 512,
             rotational = false,
             removable = false,
+            transport = "",
             partitions = {partitions_15, partitions_16, partitions_17}
         };
 

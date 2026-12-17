@@ -25,6 +25,7 @@ vala_files = [
     'Views/LanguageView.vala',
     'Views/NetworkView.vala',
     'Views/PartitioningView.vala',
+    'Views/PartitionEditorView.vala',
     'Views/ProgressView.vala',
     'Views/RecoveryKeyView.vala',
     'Views/TryInstallView.vala',
@@ -74,6 +75,7 @@ gui_dependencies = [
     libnm_dep,
     pantheon_wayland_dep,
     pwquality_dep,
+    switchboard_dep,
     xkbregistry_dep
 ]
 

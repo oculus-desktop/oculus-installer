@@ -23,7 +23,10 @@ public class Installer.TryInstallView : AbstractInstallerView {
             pixel_size = 128
         };
 
-        title = _("Try or Install");
+        // Installer-only media have no desktop to try, only a choice of how to install
+        var can_try = Utils.can_try_desktop ();
+
+        title = can_try ? _("Try or Install") : _("Install");
 
         var type_label = new Gtk.Label (title);
 
@@ -60,7 +63,9 @@ public class Installer.TryInstallView : AbstractInstallerView {
             valign = CENTER,
             vexpand = true
         };
-        type_box.append (demo_button);
+        if (can_try) {
+            type_box.append (demo_button);
+        }
         type_box.append (clean_install_button);
         type_box.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL));
         type_box.append (custom_button);

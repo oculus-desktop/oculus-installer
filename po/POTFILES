@@ -16,6 +16,7 @@ src/Views/ErrorView.vala
 src/Views/KeyboardLayoutView.vala
 src/Views/LanguageView.vala
 src/Views/PartitioningView.vala
+src/Views/PartitionEditorView.vala
 src/Views/ProgressView.vala
 src/Views/RecoveryKeyView.vala
 src/Views/TryInstallView.vala

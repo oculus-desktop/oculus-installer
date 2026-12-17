@@ -34,6 +34,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     // (Dec 2026): 4.2 GB compressed, 9.7 GB unpacked, 9.5 GiB deployed; the pull peaked at 13.7 GiB. Swap is zram
     // (zram-generator-defaults in the os-image), as on Fedora Workstation.
     private const string SCRATCH_DIR = SYSROOT + "/.oculus-scratch";
+    private const string ESP_TYPE_GUID = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
+    private const string BASIC_DATA_TYPE_GUID = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7";
+
     // Smallest root partition, and the free space it needs before the download starts (pull peak plus deployment)
     private const uint64 ROOT_MIN_MIB = 28672;
     private const uint64 REQUIRED_FREE_MIB = 24576;
@@ -297,7 +300,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
                 start_sector = 0,
                 end_sector = size / sector_size - 1,
                 sectors_used = PartitionUsage (),
-                current_lvm_volume_group = pv
+                current_lvm_volume_group = pv,
+                part_name = ""
             }
         };
 
@@ -306,6 +310,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             device_path = "/dev/mapper/" + pv,
             sectors = size / sector_size,
             sector_size = sector_size,
+            transport = "",
             partitions = partitions
         };
     }
@@ -315,12 +320,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         check_can_install ();
         validate_disk (disk);
 
-        if (encrypt && !tpm_unlock && encryption_password == "") {
-            throw new GLib.IOError.INVALID_ARGUMENT ("An encryption password is required");
-        }
-
-        if (encrypt && tpm_unlock && !get_tpm_unlock_available ()) {
-            throw new GLib.IOError.NOT_SUPPORTED ("Unlocking with the security chip needs a TPM 2.0 and Secure Boot");
+        if (encrypt) {
+            validate_encryption (encryption_password, tpm_unlock);
         }
 
         start_install (() => {
@@ -330,10 +331,14 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         });
     }
 
-    public void install_with_custom_disk_layout (InstallConfig config, Mount[] disk_config, LuksCredentials[] credentials, GLib.BusName sender) throws GLib.Error {
+    public void install_with_custom_disk_layout (InstallConfig config, Mount[] disk_config, LuksCredentials[] credentials, bool encrypt, string encryption_password, bool tpm_unlock, GLib.BusName sender) throws GLib.Error {
         check_authorized (sender);
         check_can_install ();
         validate_custom_layout (disk_config);
+        if (encrypt) {
+            validate_encryption (encryption_password, tpm_unlock);
+            validate_encryptable (disk_config);
+        }
 
         // The install thread outlives this call, which frees its array arguments: the closure needs its own copies
         Mount[] mounts = disk_config;
@@ -341,7 +346,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         start_install (() => {
             LuksSpec[] luks = {};
-            prepare_custom_layout (mounts, luks_credentials, out luks);
+            prepare_custom_layout (mounts, luks_credentials, encrypt ? encryption_password : null, encrypt && tpm_unlock, out luks);
             deploy (config, luks);
         });
     }
@@ -375,6 +380,32 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     }
 
     // ------------------------------------------------------------------ validation
+
+    private void validate_encryption (string password, bool tpm_unlock) throws GLib.Error {
+        if (!tpm_unlock && password == "") {
+            throw new GLib.IOError.INVALID_ARGUMENT ("An encryption password is required");
+        }
+
+        if (tpm_unlock && !get_tpm_unlock_available ()) {
+            throw new GLib.IOError.NOT_SUPPORTED ("Unlocking with the security chip needs a TPM 2.0 and Secure Boot");
+        }
+    }
+
+    /* Encrypting a chosen root replaces what is on it, and the kernel must stay readable outside it */
+    private void validate_encryptable (Mount[] mounts) throws GLib.Error {
+        bool has_boot = false;
+        foreach (unowned Mount m in mounts) {
+            if (m.mount_point == "/boot") {
+                has_boot = true;
+            } else if (m.mount_point == "/" && (!m.should_format () || m.partition_path.has_prefix ("/dev/mapper/"))) {
+                throw new GLib.IOError.INVALID_ARGUMENT ("Only a root partition that is formatted can be encrypted");
+            }
+        }
+
+        if (!has_boot) {
+            throw new GLib.IOError.INVALID_ARGUMENT ("An encrypted root needs a separate /boot partition");
+        }
+    }
 
     private struct LuksSpec {
         string uuid;
@@ -597,20 +628,8 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         string root_device = root;
         if (password != null) {
-            emit_log (LogLevel.INFO, "Creating LUKS2 container on %s".printf (root));
-            if (tpm_unlock) {
-                create_tpm_container (root);
-            } else {
-                run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file=-", root }, password);
-                run_checked ({ "cryptsetup", "open", "--type", "luks2", "--key-file=-", root, ROOT_MAPPER }, password);
-                opened_mappers += ROOT_MAPPER;
-            }
-
+            specs += create_root_container (root, password, tpm_unlock);
             root_device = "/dev/mapper/" + ROOT_MAPPER;
-
-            string uuid;
-            run_checked ({ "cryptsetup", "luksUUID", root }, null, out uuid);
-            specs += LuksSpec () { uuid = uuid.strip (), name = ROOT_MAPPER, tpm = tpm_unlock };
         }
 
         run_checked ({ "mkfs.btrfs", "--force", "--label", "oculus-root", root_device });
@@ -619,6 +638,22 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         mount_sysroot (root_device, boot, efi);
         luks = specs;
         emit_status (Step.PARTITION, 100);
+    }
+
+    /* Encrypts a partition that will be the root, and leaves it open as ROOT_MAPPER */
+    private LuksSpec create_root_container (string device, string password, bool tpm_unlock) throws GLib.Error {
+        emit_log (LogLevel.INFO, "Creating LUKS2 container on %s".printf (device));
+        if (tpm_unlock) {
+            create_tpm_container (device);
+        } else {
+            run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file=-", device }, password);
+            run_checked ({ "cryptsetup", "open", "--type", "luks2", "--key-file=-", device, ROOT_MAPPER }, password);
+            opened_mappers += ROOT_MAPPER;
+        }
+
+        string uuid;
+        run_checked ({ "cryptsetup", "luksUUID", device }, null, out uuid);
+        return LuksSpec () { uuid = uuid.strip (), name = ROOT_MAPPER, tpm = tpm_unlock };
     }
 
     /**
@@ -739,7 +774,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
     }
 
-    private void prepare_custom_layout (Mount[] mounts, LuksCredentials[] credentials, out LuksSpec[] luks) throws GLib.Error {
+    private void prepare_custom_layout (Mount[] mounts, LuksCredentials[] credentials, string? password, bool tpm_unlock, out LuksSpec[] luks) throws GLib.Error {
         LuksSpec[] specs = {};
         luks = {};
         emit_status (Step.PARTITION, 0);
@@ -759,19 +794,27 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
                 continue;
             }
 
+            string path = m.partition_path;
+            if (m.mount_point == "/" && password != null) {
+                run_checked ({ "wipefs", "--all", "--force", path });
+                specs += create_root_container (path, password, tpm_unlock);
+                path = "/dev/mapper/" + ROOT_MAPPER;
+            }
+
             if (m.should_format ()) {
-                emit_log (LogLevel.INFO, "Formatting %s as %s".printf (m.partition_path, m.filesystem.to_string ()));
-                format (m.partition_path, m.filesystem, m.mount_point);
+                emit_log (LogLevel.INFO, "Formatting %s as %s".printf (path, m.filesystem.to_string ()));
+                format (path, m.filesystem, m.mount_point);
             }
 
             switch (m.mount_point) {
-                case "/": root = m.partition_path; break;
+                case "/": root = path; break;
                 case "/boot": boot = m.partition_path; break;
                 case "/boot/efi": efi = m.partition_path; break;
             }
         }
 
-        if (root.has_prefix ("/dev/mapper/")) {
+        // A root that was already encrypted, and unlocked by the person installing
+        if (password == null && root.has_prefix ("/dev/mapper/")) {
             string name = GLib.Path.get_basename (root);
             foreach (unowned LuksCredentials cred in credentials) {
                 if (cred.pv == name) {
@@ -902,15 +945,75 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
 
         emit_log (LogLevel.INFO, "Deploying %s".printf (imgref));
-        stream (podman, Step.EXTRACT, 45, 100);
+        string[] hidden = hide_other_efi_partitions ();
+        try {
+            stream (podman, Step.EXTRACT, 45, 100);
+        } finally {
+            foreach (unowned string partition in hidden) {
+                set_partition_type (partition, ESP_TYPE_GUID);
+            }
+        }
 
         emit_status (Step.CONFIGURE, 0);
         configure_system (config);
+        add_boot_menu_entries ();
         emit_status (Step.CONFIGURE, 100);
 
         emit_status (Step.BOOTLOADER, 0);
         cleanup (true);
         emit_status (Step.BOOTLOADER, 90);
+    }
+
+    /*
+     * The boot loader installer takes the first EFI partition of the drive, whichever one is mounted. So that
+     * it takes the chosen one, any other is given another type while it runs: otherwise a second system's
+     * EFI partition would be written to instead. Returns what to change back, as "disk number".
+     */
+    private string[] hide_other_efi_partitions () throws GLib.Error {
+        string ours;
+        if (run ({ "findmnt", "--noheadings", "--output", "SOURCE", SYSROOT + "/boot/efi" }, null, out ours) != 0) {
+            return {};
+        }
+
+        ours = ours.strip ();
+        string output;
+        run_checked ({ "lsblk", "--noheadings", "--paths", "--pairs", "--output", "PATH,PKNAME,PARTN,PARTTYPE" }, null, out output);
+        var line = new Regex ("^PATH=\"([^\"]*)\" PKNAME=\"([^\"]*)\" PARTN=\"([^\"]*)\" PARTTYPE=\"([^\"]*)\"$");
+
+        string disk = "";
+        foreach (unowned string row in output.split ("\n")) {
+            MatchInfo match;
+            if (line.match (row, 0, out match)) {
+                if (match.fetch (1) == ours) {
+                    disk = match.fetch (2);
+                }
+            }
+        }
+
+        string[] hidden = {};
+        foreach (unowned string row in output.split ("\n")) {
+            MatchInfo match;
+            if (line.match (row, 0, out match)) {
+                if (disk != "" && match.fetch (2) == disk && match.fetch (1) != ours && match.fetch (4).down () == ESP_TYPE_GUID) {
+                    var partition = "%s %s".printf (disk, match.fetch (3));
+                    set_partition_type (partition, BASIC_DATA_TYPE_GUID);
+                    hidden += partition;
+                }
+            }
+        }
+
+        return hidden;
+    }
+
+    private void set_partition_type (string partition, string type) {
+        var parts = partition.split (" ");
+        string ignored;
+        // The drive is in use, and only the type changes, so the kernel need not read the table again
+        if (run ({ "sfdisk", "--no-reread", "--force", "--part-type", parts[0], parts[1], type }, null, out ignored) != 0) {
+            emit_log (LogLevel.WARN, "Could not set the type of partition %s on %s".printf (parts[1], parts[0]));
+        }
+
+        run ({ "udevadm", "trigger", "--settle", "--subsystem-match=block" }, null, out ignored);
     }
 
     /** Downloads the image into the container storage in the temporary directory. */
@@ -983,6 +1086,85 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         if (Regex.match_simple ("^[A-Za-z0-9-]{1,63}$", config.hostname)) {
             GLib.FileUtils.set_contents (etc + "/hostname", config.hostname + "\n");
             label_file (etc + "/hostname", "hostname_etc_t");
+        }
+    }
+
+    /**
+     * Offers the other systems on the internal drives in the boot menu. Never fails the installation: they
+     * stay startable from the firmware's own menu.
+     */
+    private void add_boot_menu_entries () {
+        try {
+            string output;
+            run_checked ({ "lsblk", "--noheadings", "--paths", "--pairs", "--output", "PATH,PKNAME,UUID,PARTTYPE" }, null, out output);
+
+            // The installation medium has a loader of its own
+            string medium = "";
+            string source;
+            string parent = "";
+            if (run ({ "findmnt", "--noheadings", "--output", "SOURCE", "/run/initramfs/live" }, null, out source) == 0
+                && run ({ "lsblk", "--noheadings", "--paths", "--output", "PKNAME", source.strip () }, null, out parent) == 0) {
+                medium = parent.strip ();
+            }
+
+            string ours = "";
+            string esp_source;
+            if (run ({ "findmnt", "--noheadings", "--output", "UUID", SYSROOT + "/boot/efi" }, null, out esp_source) == 0) {
+                ours = esp_source.strip ();
+            }
+
+            var line = new Regex ("^PATH=\"([^\"]*)\" PKNAME=\"([^\"]*)\" UUID=\"([^\"]*)\" PARTTYPE=\"([^\"]*)\"$");
+            DualBoot.System[] systems = {};
+            foreach (unowned string row in output.split ("\n")) {
+                MatchInfo match;
+                if (!line.match (row, 0, out match) || match.fetch (4).down () != ESP_TYPE_GUID
+                    || (medium != "" && match.fetch (2) == medium)) {
+                    continue;
+                }
+
+                string dir = GLib.DirUtils.make_tmp ("oculus-esp-XXXXXX");
+                string ignored;
+                if (run ({ "mount", "-o", "ro,nosuid,nodev,noexec", match.fetch (1), dir }, null, out ignored) == 0) {
+                    foreach (var system in DualBoot.find_systems (dir, match.fetch (3), match.fetch (3) == ours)) {
+                        systems += system;
+                    }
+
+                    run ({ "umount", dir }, null, out ignored);
+                }
+
+                GLib.DirUtils.remove (dir);
+            }
+
+            if (systems.length == 0) {
+                return;
+            }
+
+            foreach (unowned DualBoot.System system in systems) {
+                emit_log (LogLevel.INFO, "Adding %s to the boot menu".printf (system.loader));
+            }
+
+            string ignored;
+            run ({ "mount", "-o", "remount,rw", SYSROOT + "/boot" }, null, out ignored);
+            GLib.FileUtils.set_contents (SYSROOT + "/boot/grub2/custom.cfg", DualBoot.menu_config (systems));
+            label_file (SYSROOT + "/boot/grub2/custom.cfg", "boot_t");
+
+            foreach (unowned DualBoot.System system in systems) {
+                if (system.loader == "/" + DualBoot.WINDOWS_LOADER) {
+                    keep_local_time ();
+                    break;
+                }
+            }
+        } catch (GLib.Error e) {
+            emit_log (LogLevel.WARN, "Could not add other systems to the boot menu: %s".printf (e.message));
+        }
+    }
+
+    /* Windows expects the hardware clock to hold local time, and would be hours off with UTC */
+    private void keep_local_time () throws GLib.Error {
+        string? deployment = find_deployment ();
+        if (deployment != null) {
+            GLib.FileUtils.set_contents (deployment + "/etc/adjtime", "0.0 0 0.0\n0\nLOCAL\n");
+            label_file (deployment + "/etc/adjtime", "adjtime_t");
         }
     }
 

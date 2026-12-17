@@ -32,7 +32,9 @@ public class Installer.ConfirmView : AbstractInstallerView {
         description_label.add_css_class (Granite.STYLE_CLASS_H3_LABEL);
 
         var erase_row = new DescriptionRow (
-            _("The selected drive will be erased. Back up anything you want to keep before continuing."),
+            Configuration.get_default ().mounts == null
+                ? _("The selected drive will be erased. Back up anything you want to keep before continuing.")
+                : _("The partitions marked to be formatted will be erased. Back up anything you want to keep before continuing."),
             "dialog-warning-symbolic",
             "yellow"
         );
@@ -67,7 +69,10 @@ public class Installer.ConfirmView : AbstractInstallerView {
             action_name = "win.back"
         };
 
-        var next_button = new Gtk.Button.with_label (_("Erase and Install"));
+        var next_button = new Gtk.Button.with_label (
+            /* A custom layout may keep other systems */
+            Configuration.get_default ().mounts == null ? _("Erase and Install") : _("Install")
+        );
         next_button.add_css_class (Granite.CssClass.DESTRUCTIVE);
         next_button.clicked.connect (() => next_step ());
 

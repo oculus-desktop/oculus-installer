@@ -8,7 +8,7 @@
  * Kept free of any I/O so it can be unit tested against fixtures.
  */
 namespace InstallerDaemon.Lsblk {
-    public const string COLUMNS = "NAME,PATH,TYPE,SIZE,RM,RO,ROTA,MODEL,SERIAL,LOG-SEC,FSTYPE,FSUSED,MOUNTPOINTS,START";
+    public const string COLUMNS = "NAME,PATH,TYPE,SIZE,RM,RO,ROTA,TRAN,PARTLABEL,MODEL,SERIAL,LOG-SEC,FSTYPE,FSUSED,MOUNTPOINTS,START";
 
     private bool member_is_set (Json.Object obj, string name) {
         return obj.has_member (name) && !obj.get_null_member (name);
@@ -162,7 +162,8 @@ namespace InstallerDaemon.Lsblk {
             current_lvm_volume_group = "",
             os_id = "",
             os_name = "",
-            os_id_like = ""
+            os_id_like = "",
+            part_name = member_string (part, "partlabel")
         };
     }
 
@@ -202,6 +203,7 @@ namespace InstallerDaemon.Lsblk {
             sector_size = sector_size,
             rotational = member_bool (disk, "rota"),
             removable = member_bool (disk, "rm"),
+            transport = member_string (disk, "tran"),
             partitions = partitions
         };
     }
