@@ -64,11 +64,20 @@ public class Installer.DiskBar: Gtk.Box {
         css_classes = {"horizontal"};
     }
 
+    /*
+     * The blocks of a drive side by side, each as wide as its share of the drive. This was a ConstraintLayout,
+     * whose solver crashes GTK on some real layouts (a Windows drive, a 4 TB drive with one partition), so the
+     * widths are worked out here instead.
+     */
     private class PartitionContainer : Gtk.Widget {
+        // A block is never narrower than this share of the bar, so a small partition stays visible
+        private const double MINIMUM_SHARE = 0.02;
+        private const int NATURAL_WIDTH = 600;
+
         public Gee.ArrayList<PartitionBlock> partitions { get; construct; }
         public uint64 total_disk_sectors { get; construct; }
 
-        private Gtk.ConstraintGuide guide;
+        private double[] shares = {};
 
         public PartitionContainer (uint64 total_disk_sectors, Gee.ArrayList<PartitionBlock> partitions) {
             Object (
@@ -77,43 +86,12 @@ public class Installer.DiskBar: Gtk.Box {
             );
         }
 
-        class construct {
-            set_layout_manager_type (typeof (Gtk.ConstraintLayout));
-        }
-
         construct {
-            guide = new Gtk.ConstraintGuide () {
-                max_width = 300,
-                min_width = 300,
-                nat_width = 600
-            };
-
-            var layout_manager = ((Gtk.ConstraintLayout) get_layout_manager ());
-            layout_manager.add_guide (guide);
-
-            layout_manager.add_constraint (
-                new Gtk.Constraint (
-                    guide,
-                    HEIGHT,
-                    EQ,
-                    this,
-                    HEIGHT,
-                    1.0,
-                    0.0,
-                    Gtk.ConstraintStrength.REQUIRED
-                )
-            );
-
             uint64 used_sectors = 0;
             foreach (var partition in partitions) {
-                double percent_requested = (double) partition.get_partition_size_in_sectors () / total_disk_sectors;
-
-                used_sectors += partition.get_partition_size_in_sectors ();
-
-                append_partition (
-                    partition,
-                    percent_requested
-                );
+                var size = partition.get_partition_size_in_sectors ();
+                used_sectors += size;
+                append_block (partition, share_of (size));
             }
 
             // make sure if somehow used_sectors > total_disk_sectors, we clamp it to total_disk_sectors
@@ -121,26 +99,12 @@ public class Installer.DiskBar: Gtk.Box {
 
             // If more than 1% of the disk is unused, show a block for the unused space
             var unused_sectors = total_disk_sectors - used_sectors;
-            if ((double) unused_sectors / total_disk_sectors > 0.01) {
+            if (total_disk_sectors > 0 && (double) unused_sectors / total_disk_sectors > 0.01) {
                 var unused_bar = new Block ();
                 unused_bar.add_css_class ("unused");
 
-                append_partition (unused_bar, (double) unused_sectors / total_disk_sectors);
+                append_block (unused_bar, share_of (unused_sectors));
             }
-
-            // Position last child at end
-            layout_manager.add_constraint (
-                new Gtk.Constraint (
-                    null,
-                    END,
-                    EQ,
-                    get_last_child (),
-                    END,
-                    1.0,
-                    0.0,
-                    Gtk.ConstraintStrength.REQUIRED
-                )
-            );
         }
 
         ~PartitionContainer () {
@@ -149,74 +113,65 @@ public class Installer.DiskBar: Gtk.Box {
             }
         }
 
-        private void append_partition (Gtk.Widget widget, double percentage) {
-            // Truncate to 2 decimal places (round down), to ensure we don't go over 100% because of rounding errors.
-            // Also make sure percentage is never 0, otherwise we can assertion error:
-            // gtk_constraint_expression_new_subject: assertion failed: (!G_APPROX_VALUE (term->coefficient, 0.0, 0.001)) 
-            // Also we assume partitions.size is less than 100
-            percentage = ((int) (percentage * 100) / 100.0).clamp (0.1, 1.0 - partitions.size / 100.0);
+        private double share_of (uint64 sectors) {
+            if (total_disk_sectors == 0) {
+                return MINIMUM_SHARE;
+            }
 
+            return double.max ((double) sectors / total_disk_sectors, MINIMUM_SHARE);
+        }
+
+        private void append_block (Gtk.Widget widget, double share) {
             widget.set_parent (this);
+            shares += share;
+        }
 
-            var layout_manager = ((Gtk.ConstraintLayout) get_layout_manager ());
+        public override Gtk.SizeRequestMode get_request_mode () {
+            return HEIGHT_FOR_WIDTH;
+        }
 
-            // Fill height of this
-            layout_manager.add_constraint (
-                new Gtk.Constraint (
-                    widget,
-                    HEIGHT,
-                    EQ,
-                    guide,
-                    HEIGHT,
-                    1.0,
-                    0.0,
-                    Gtk.ConstraintStrength.REQUIRED
-                )
-            );
+        public override void measure (Gtk.Orientation orientation, int for_size, out int minimum, out int natural, out int minimum_baseline, out int natural_baseline) {
+            minimum_baseline = -1;
+            natural_baseline = -1;
 
-            // Fill width based on partition size
-            layout_manager.add_constraint (
-                new Gtk.Constraint (
-                    widget,
-                    WIDTH,
-                    EQ,
-                    guide,
-                    WIDTH,
-                    percentage,
-                    0,
-                    Gtk.ConstraintStrength.STRONG
-                )
-            );
+            if (orientation == HORIZONTAL) {
+                // Fit whatever width the page gives it, down to a sliver per block
+                minimum = (int) shares.length * 2;
+                natural = int.max (minimum, NATURAL_WIDTH);
+                return;
+            }
 
-            var previous_child = widget.get_prev_sibling ();
-            if (previous_child == null) {
-                // Position at start
-                layout_manager.add_constraint (
-                    new Gtk.Constraint (
-                        null,
-                        START,
-                        EQ,
-                        widget,
-                        START,
-                        1.0,
-                        0.0,
-                        Gtk.ConstraintStrength.REQUIRED
-                    )
-                );
-            } else {
-                // Position end to end
-                layout_manager.add_constraint (
-                    new Gtk.Constraint (
-                        widget,
-                        START,
-                        EQ,
-                        previous_child,
-                        END,
-                        1,
-                        0,
-                        Gtk.ConstraintStrength.REQUIRED
-                    )
-                );
+            minimum = 0;
+            natural = 0;
+            for (var child = get_first_child (); child != null; child = child.get_next_sibling ()) {
+                int child_minimum, child_natural;
+                child.measure (VERTICAL, -1, out child_minimum, out child_natural, null, null);
+                minimum = int.max (minimum, child_minimum);
+                natural = int.max (natural, child_natural);
+            }
+        }
+
+        public override void size_allocate (int width, int height, int baseline) {
+            double total = 0;
+            foreach (var share in shares) {
+                total += share;
+            }
+
+            if (total <= 0) {
+                return;
+            }
+
+            var x = 0;
+            var index = 0;
+            double running = 0;
+            for (var child = get_first_child (); child != null; child = child.get_next_sibling ()) {
+                running += shares[index++];
+
+                // Edges follow the running total, so the blocks add up to the full width without gaps
+                var end = child.get_next_sibling () == null ? width : (int) Math.round (width * running / total);
+                end = int.max (end, x);
+                child.allocate_size (Gtk.Allocation () { x = x, y = 0, width = end - x, height = height }, -1);
+                x = end;
             }
         }
     }
