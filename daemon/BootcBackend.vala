@@ -40,6 +40,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     // Smallest root partition, and the free space it needs before the download starts (pull peak plus deployment)
     private const uint64 ROOT_MIN_MIB = 28672;
     private const uint64 REQUIRED_FREE_MIB = 24576;
+    private const string SIGNATURE_POLICY = "/etc/containers/policy.json";
     private const string IMGREF_FILE = "/usr/lib/oculus-installer/imgref";
     private const string ROOT_MAPPER = "oculus-root";
     private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
@@ -880,6 +881,17 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
     // ------------------------------------------------------------------ deployment
 
+    private static bool enforces_signatures () {
+        string contents;
+        try {
+            GLib.FileUtils.get_contents (SIGNATURE_POLICY, out contents);
+        } catch (GLib.Error e) {
+            return false;
+        }
+
+        return contents.contains ("\"ghcr.io/oculus-desktop/os-image\"");
+    }
+
     private void deploy (InstallConfig config, LuksSpec[] luks) throws GLib.Error {
         emit_status (Step.EXTRACT, 0);
 
@@ -919,6 +931,12 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         if (keymap != null) {
             bootc_args += "--karg";
             bootc_args += "rd.vconsole.keymap=" + keymap;
+        }
+
+        // Record on the new system that updates must be signed. bootc refuses the flag unless the policy requires
+        // signatures, so ask only when this live system, built from the same OS image, ships such a policy.
+        if (enforces_signatures ()) {
+            bootc_args += "--enforce-container-sigpolicy";
         }
 
         bootc_args += "/target";
