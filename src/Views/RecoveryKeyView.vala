@@ -26,35 +26,37 @@ public class RecoveryKeyView : AbstractInstallerView {
             wrap = true
         };
 
-        var description_label = new Gtk.Label (_("If this computer’s security chip can’t unlock the drive, for example after a firmware or Secure Boot change, this key is the only way to get your files back. Write it down or photograph it, and keep it somewhere other than this computer. It won’t be shown again.")) {
+        var description_label = new Gtk.Label (_("If this computer’s security chip can’t unlock the drive, for example after a firmware or Secure Boot change, this key is the only way to get your files back. Write it down, in order, or photograph it, and keep it somewhere other than this computer. It won’t be shown again.")) {
             wrap = true,
             xalign = 0
         };
 
-        // Eight groups of eight letters: two groups per line
-        var groups = key.split ("-");
-        var text = new StringBuilder ();
-        for (int i = 0; i < groups.length; i++) {
-            text.append (groups[i]);
-            if (i < groups.length - 1) {
-                text.append (i % 2 == 0 ? "-" : "-\n");
-            }
-        }
-
-        var key_label = new Gtk.Label (key != "" ? text.str : _("The recovery key could not be read")) {
-            justify = CENTER,
+        var key_grid = new Gtk.Grid () {
+            column_spacing = 18,
+            row_spacing = 4,
+            halign = CENTER,
             margin_top = 12,
             margin_end = 12,
             margin_bottom = 12,
-            margin_start = 12,
-            wrap = true
+            margin_start = 12
         };
-        key_label.add_css_class ("monospace");
-        key_label.add_css_class (Granite.STYLE_CLASS_H2_LABEL);
+
+        if (key == "") {
+            key_grid.attach (new Gtk.Label (_("The recovery key could not be read")), 0, 0);
+        } else {
+            // Numbered, down four columns, so that it can be copied without losing the place
+            var words = key.split (" ");
+            var rows = (words.length + 3) / 4;
+            for (int i = 0; i < words.length; i++) {
+                var word_label = new Gtk.Label ("%d. %s".printf (i + 1, words[i])) { xalign = 0 };
+                word_label.add_css_class ("monospace");
+                key_grid.attach (word_label, i / rows, i % rows);
+            }
+        }
 
         var key_card = new Gtk.Box (VERTICAL, 0);
         key_card.add_css_class (Granite.STYLE_CLASS_CARD);
-        key_card.append (key_label);
+        key_card.append (key_grid);
 
         var saved_check = new Gtk.CheckButton.with_label (_("I have saved the recovery key"));
 

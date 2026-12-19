@@ -21,6 +21,9 @@
  * disk, mounts it at /mnt/sysroot and downloads the release stream image from the registry and deploys it
  * with `bootc install to-filesystem`, leaving the installed system tracking that same image.
  */
+[CCode (cname = "ioctl", cheader_filename = "sys/ioctl.h")]
+private extern int ioctl (int descriptor, ulong request, void* argument);
+
 [DBus (name = "com.oculusdesktop.InstallerDaemon")]
 public class InstallerDaemon.BootcBackend : GLib.Object {
     public signal void on_log_message (InstallerDaemon.LogLevel level, string message);
@@ -48,6 +51,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private const uint64 BOOT_MIB = 1024;
     private const string SECURE_BOOT_VAR = "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
     private const string KEY_DIR = "/run/oculus-installer";
+    private const ulong IOC_OPAL_GET_STATUS = 0x800870ECUL;
+    private const uint32 OPAL_FL_SUPPORTED = 0x1;
+    private const uint32 OPAL_FL_LOCKING_ENABLED = 0x4;
     // Of the TPM-unlocked root of the last install, for the GUI to show once; kept in memory only
     private string recovery_key = "";
 
@@ -647,7 +653,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         if (tpm_unlock) {
             create_tpm_container (device);
         } else {
-            run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file=-", device }, password);
+            if (!opal_available (device) || !format_with_passphrase_on_drive (device, password)) {
+                run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file=-", device }, password);
+            }
+
             run_checked ({ "cryptsetup", "open", "--type", "luks2", "--key-file=-", device, ROOT_MAPPER }, password);
             opened_mappers += ROOT_MAPPER;
         }
@@ -655,6 +664,50 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         string uuid;
         run_checked ({ "cryptsetup", "luksUUID", device }, null, out uuid);
         return LuksSpec () { uuid = uuid.strip (), name = ROOT_MAPPER, tpm = tpm_unlock };
+    }
+
+    /* Whether the drive can encrypt by itself and nobody has taken it over yet, as Disks' opal-status asks */
+    private bool opal_available (string device) {
+        int descriptor = Posix.open (device, Posix.O_RDONLY | Posix.O_NONBLOCK);
+        if (descriptor < 0) {
+            return false;
+        }
+
+        uint32 status[2] = { 0, 0 };
+        int result = ioctl (descriptor, IOC_OPAL_GET_STATUS, status);
+        Posix.close (descriptor);
+        return result == 0 && (status[0] & OPAL_FL_SUPPORTED) != 0 && (status[0] & OPAL_FL_LOCKING_ENABLED) == 0;
+    }
+
+    /**
+     * Encrypts with the drive's own hardware, which is preferred where it works. The drive also wants an admin
+     * password, needed only to reset or re-provision it: the one thing the person is sure to keep is used for that.
+     * Returns false, leaving the partition to be encrypted in software, if the drive refuses.
+     */
+    private bool format_on_drive (string device, string key_file, string admin_password) {
+        emit_log (LogLevel.INFO, "Using the drive's own encryption");
+        string output;
+        int status = run ({
+            "cryptsetup", "luksFormat", "--type", "luks2", "--hw-opal-only", "--batch-mode", device, key_file
+        }, admin_password + "\n", out output);
+        if (status == 0) {
+            return true;
+        }
+
+        emit_log (LogLevel.WARN, "The drive could not be set up (%d), encrypting in software instead".printf (status));
+        run ({ "wipefs", "--all", "--force", device }, null, out output);
+        return false;
+    }
+
+    private bool format_with_passphrase_on_drive (string device, string passphrase) throws GLib.Error {
+        GLib.DirUtils.create_with_parents (KEY_DIR, 0700);
+        var key_file = GLib.File.new_for_path (KEY_DIR + "/passphrase");
+        key_file.replace_contents (passphrase.data, null, false, GLib.FileCreateFlags.PRIVATE, null);
+        try {
+            return format_on_drive (device, key_file.get_path (), passphrase);
+        } finally {
+            GLib.FileUtils.unlink (key_file.get_path ());
+        }
     }
 
     /**
@@ -672,21 +725,26 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
         try {
             string path = key_file.get_path ();
-            run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file", path, device });
+            // Made before the volume, because a self-encrypting drive takes it as its admin password
+            var words = RecoveryKey.generate ();
+            if (!opal_available (device) || !format_on_drive (device, path, words)) {
+                run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file", path, device });
+            }
+
             run_checked ({ "cryptsetup", "open", "--type", "luks2", "--key-file", path, device, ROOT_MAPPER });
             opened_mappers += ROOT_MAPPER;
 
             emit_log (LogLevel.INFO, "Creating a recovery key");
-            string output;
-            int status = run ({ "systemd-cryptenroll", "--unlock-key-file=" + path, "--recovery-key", device }, null, out output);
-            // The output holds the key: never log it
-            GLib.MatchInfo? match = null;
-            var pattern = new GLib.Regex ("([cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}");
-            if (status != 0 || !pattern.match (output, 0, out match)) {
-                throw new GLib.IOError.FAILED ("Could not create a recovery key (%d)".printf (status));
-            }
-
-            recovery_key = match.fetch (0);
+            // The key is only ever handed to cryptsetup on standard input, and never logged
+            run_checked ({
+                "cryptsetup", "luksAddKey", "--batch-mode", "--new-key-slot", "1", "--key-file", path, device, "-"
+            }, words);
+            // Marked, so that it is known to be words and no swap is offered for it
+            run_checked (
+                { "cryptsetup", "token", "import", device },
+                "{\"type\": \"oculus-recovery\", \"keyslots\": [\"1\"]}"
+            );
+            recovery_key = words;
 
             emit_log (LogLevel.INFO, "Binding the drive to the security chip");
             run_checked ({ "systemd-cryptenroll", "--unlock-key-file=" + path, "--tpm2-device=auto", "--tpm2-pcrs=7", device });

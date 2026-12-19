@@ -1,6 +1,7 @@
 vala_files = [
     'Daemon.vala',
     'BootcBackend.vala',
+    'RecoveryKey.vala',
     'DualBoot.vala',
     common_files
 ]
