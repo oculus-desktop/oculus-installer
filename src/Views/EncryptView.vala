@@ -152,16 +152,21 @@ public class EncryptView : AbstractInstallerView {
         content_area.append (password_box);
 
         encrypt_button = new Gtk.Button.with_label (_("Set Encryption Password")) {
-            sensitive = false
-        };
-
-        next_button = new Gtk.Button.with_label (_(SKIP_STRING)) {
+            sensitive = false,
             receives_default = true
         };
-        next_button.add_css_class (Granite.CssClass.SUGGESTED);
 
-        action_box_end.append (encrypt_button);
+        next_button = new Gtk.Button.with_label (_(SKIP_STRING));
+
+        // Encrypting is the suggested choice, unless this layout can't be encrypted
+        if (can_encrypt) {
+            encrypt_button.add_css_class (Granite.CssClass.SUGGESTED);
+        } else {
+            next_button.add_css_class (Granite.CssClass.SUGGESTED);
+        }
+
         action_box_end.append (next_button);
+        action_box_end.append (encrypt_button);
 
         shown.connect (() => {
             ((Gtk.Window) get_root ()).default_widget = encrypt_button;
@@ -233,6 +238,8 @@ public class EncryptView : AbstractInstallerView {
     private async void offer_tpm_unlock () {
         try {
             tpm_check.visible = yield Installer.Daemon.get_default ().get_tpm_unlock_available ();
+            // The default where it works, unless a password is already being typed
+            tpm_check.active = tpm_check.visible && pw_entry.text == "";
         } catch (GLib.Error e) {
             debug ("Unlocking with the security chip is not offered: %s", e.message);
         }
