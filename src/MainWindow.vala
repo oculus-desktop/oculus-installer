@@ -285,21 +285,38 @@ public class Installer.MainWindow : Gtk.ApplicationWindow, PantheonWayland.Exten
         });
     }
 
+    private void restart_from (ErrorView error_view) {
+        navigation_view.replace ({
+            language_view,
+            keyboard_layout_view,
+            try_install_view,
+            error_view
+        });
+        navigation_view.pop ();
+    }
+
     private void load_error_view (string log) {
         var error_view = new ErrorView (log);
 
+        // Changing the stack while the page is still sliding in crashes libadwaita, so a press before then waits
+        var settled = false;
+        var retry_asked = false;
+
         error_view.retry_install.connect (() => {
-            navigation_view.replace ({
-                language_view,
-                keyboard_layout_view,
-                try_install_view,
-                error_view
-            });
-            navigation_view.pop ();
+            if (settled) {
+                restart_from (error_view);
+            } else {
+                retry_asked = true;
+            }
         });
 
         error_view.shown.connect (() => {
-             navigation_view.replace ({ error_view });
+            settled = true;
+            navigation_view.replace ({ error_view });
+            if (retry_asked) {
+                retry_asked = false;
+                restart_from (error_view);
+            }
         });
 
         navigation_view.push (error_view);

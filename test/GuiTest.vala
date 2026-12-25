@@ -269,11 +269,8 @@ namespace InstallerTests {
         close (window);
     }
 
-    private void test_failed_install () {
-        Installer.App.test_mode = true;
-        Utils.desktop_session_path = path_in ("session.desktop");
-        put (Utils.desktop_session_path, "x");
-        var window = open_window ();
+    /* Up to the button that starts an install the registry will refuse */
+    private Adw.NavigationPage confirm_failing_install (Installer.MainWindow window) {
         var choose = choose_language_and_keyboard (window);
         choice (choose, "Erase Disk and Install").active = true;
         click (choose, "Erase Disk and Install");
@@ -286,6 +283,26 @@ namespace InstallerTests {
 
         behave ("podman", "echo 'the registry is down'; exit 1");
         Installer.App.test_mode = false;
+        return confirmation;
+    }
+
+    private void test_retry_at_once () {
+        Installer.App.test_mode = true;
+        var window = open_window ();
+        click (confirm_failing_install (window), "Erase and Install");
+        // Pressed while the error page is still sliding in
+        wait_until (() => page (window) is ErrorView, "the error");
+        click (page (window), "Try Installing Again");
+        wait_page (window, typeof (Installer.TryInstallView));
+        close (window);
+    }
+
+    private void test_failed_install () {
+        Installer.App.test_mode = true;
+        Utils.desktop_session_path = path_in ("session.desktop");
+        put (Utils.desktop_session_path, "x");
+        var window = open_window ();
+        var confirmation = confirm_failing_install (window);
         click (confirmation, "Erase and Install");
         var progress_log = wait_page (window, typeof (ErrorView));
         var log = (Installer.Terminal) widgets (progress_log, typeof (Installer.Terminal))[0];
@@ -703,6 +720,7 @@ namespace InstallerTests {
         // First: the application itself, before any page has been made
         gui_case ("/gui/application", test_application);
         gui_case ("/gui/install-on-a-whole-drive", test_install_on_a_whole_drive);
+        gui_case ("/gui/retry-at-once", test_retry_at_once);
         gui_case ("/gui/failed-install", test_failed_install);
         gui_case ("/gui/offline", test_offline);
         gui_case ("/gui/choosing-partitions", test_choosing_partitions);
