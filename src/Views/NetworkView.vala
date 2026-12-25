@@ -160,7 +160,8 @@ public class Installer.NetworkView : AbstractInstallerView {
             }
         }
 
-        if (found == wifi) {
+        // Without an adapter there is nothing to compare with: still say so, the first time too
+        if (found != null && found == wifi) {
             return;
         }
 

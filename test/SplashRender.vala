@@ -24,35 +24,33 @@ int count_bright (Cairo.ImageSurface surface) {
     return bright;
 }
 
-public int main (string[] args) {
-    string? out_dir = args.length > 1 ? args[1] : null;
+string? out_dir = null;
+
+void test_frames () {
     var painter = new SplashPainter ();
     double[] times = { 0.0, 1.5, 3.0, 4.5, 6.0, Timeline.TOTAL };
-    int previous = -1;
 
     foreach (double t in times) {
         var surface = new Cairo.ImageSurface (Cairo.Format.ARGB32, 1280, 720);
         var cr = new Cairo.Context (surface);
         painter.paint (cr, 1280, 720, t);
         int bright = count_bright (surface);
-        print ("t=%.1f bright=%d\n", t, bright);
+        Test.message ("t=%.1f bright=%d", t, bright);
 
         if (out_dir != null) {
             surface.write_to_png (Path.build_filename (out_dir, "splash-%03d.png".printf ((int) (t * 10))));
         }
 
-        if (t >= 1.5 && bright < 5000) {
-            stderr.printf ("frame at t=%.1f looks empty\n", t);
-            return 1;
+        // The first frame is still dark
+        if (t >= 1.5) {
+            assert_cmpint (bright, CompareOperator.GE, 5000);
         }
-
-        previous = bright;
     }
+}
 
-    if (previous < 5000) {
-        stderr.printf ("final frame looks empty\n");
-        return 1;
-    }
-
-    return 0;
+public int main (string[] args) {
+    Test.init (ref args);
+    out_dir = args.length > 1 ? args[1] : null;
+    Test.add_func ("/splash/frames", test_frames);
+    return Test.run ();
 }

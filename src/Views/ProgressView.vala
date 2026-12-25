@@ -203,9 +203,12 @@ public class ProgressView : Adw.NavigationPage {
     }
 
     private void fake_status (InstallerDaemon.Step step) {
-        unowned var log_helper = LogHelper.get_default ();
         for (var percent = 0; percent <= 100; percent++) {
-            log_helper.log_func (INFO, "I'm faking it!");
+            // This runs on a thread of its own, and GTK may only be touched from the main one
+            Idle.add (() => {
+                LogHelper.get_default ().log_func (INFO, "I'm faking it!");
+                return GLib.Source.REMOVE;
+            });
             InstallerDaemon.Status status = InstallerDaemon.Status () {
                 step = step,
                 percent = percent

@@ -8,7 +8,7 @@ private string efi_partition (string[] files) {
         var root = DirUtils.make_tmp ("esp-XXXXXX");
         foreach (unowned string file in files) {
             var path = Path.build_filename (root, file);
-            assert (DirUtils.create_with_parents (Path.get_dirname (path), 0700) == 0);
+            assert_cmpint (DirUtils.create_with_parents (Path.get_dirname (path), 0700), CompareOperator.EQ, 0);
             FileUtils.set_contents (path, "");
         }
 
@@ -29,26 +29,28 @@ private void test_finds_windows_and_linux () {
     });
 
     var systems = InstallerDaemon.DualBoot.find_systems (root, "ABCD-1234", false);
-    assert (systems.length == 4);
-    assert (systems[0].name == "Windows" && systems[0].loader == "/EFI/Microsoft/Boot/bootmgfw.efi");
-    assert (systems[1].name == "Fedora");
+    assert_cmpint (systems.length, CompareOperator.EQ, 4);
+    assert_cmpstr (systems[0].name, CompareOperator.EQ, "Windows");
+    assert_cmpstr (systems[0].loader, CompareOperator.EQ, "/EFI/Microsoft/Boot/bootmgfw.efi");
+    assert_cmpstr (systems[1].name, CompareOperator.EQ, "Fedora");
     // Underscores are marked so menu_config turns them into spaces
-    assert (systems[2].name == "Pop!_OS");
+    assert_cmpstr (systems[2].name, CompareOperator.EQ, "Pop!_OS");
     // One entry for each system, through shim where there is one
-    assert (systems[3].name == "Ubuntu" && systems[3].loader == "/EFI/ubuntu/shimx64.efi");
-    assert (systems[3].filesystem_uuid == "ABCD-1234");
+    assert_cmpstr (systems[3].name, CompareOperator.EQ, "Ubuntu");
+    assert_cmpstr (systems[3].loader, CompareOperator.EQ, "/EFI/ubuntu/shimx64.efi");
+    assert_cmpstr (systems[3].filesystem_uuid, CompareOperator.EQ, "ABCD-1234");
 
     // On the partition Oculus Desktop was installed to, EFI/fedora is Oculus Desktop
     var ours = InstallerDaemon.DualBoot.find_systems (root, "ABCD-1234", true);
-    assert (ours.length == 3);
+    assert_cmpint (ours.length, CompareOperator.EQ, 3);
     foreach (unowned var system in ours) {
-        assert (system.name != "Fedora");
+        assert_cmpstr (system.name, CompareOperator.NE, "Fedora");
     }
 }
 
 private void test_empty_partition () {
     var root = efi_partition ({});
-    assert (InstallerDaemon.DualBoot.find_systems (root, "ABCD-1234", false).length == 0);
+    assert_cmpint (InstallerDaemon.DualBoot.find_systems (root, "ABCD-1234", false).length, CompareOperator.EQ, 0);
 }
 
 private void test_menu_config () {
@@ -58,12 +60,12 @@ private void test_menu_config () {
         { "Evil", "1; reboot", "/EFI/evil/grubx64.efi" }
     };
     var config = InstallerDaemon.DualBoot.menu_config (systems);
-    assert ("set timeout_style=menu" in config);
-    assert ("menuentry 'Pop OS' {" in config);
-    assert ("search --no-floppy --fs-uuid --set=root ABCD-1234\n" in config);
-    assert ("chainloader /EFI/Pop_OS/grubx64.efi" in config);
-    assert (!("reboot" in config));
-    assert (!("Evil" in config));
+    assert_true ("set timeout_style=menu" in config);
+    assert_true ("menuentry 'Pop OS' {" in config);
+    assert_true ("search --no-floppy --fs-uuid --set=root ABCD-1234\n" in config);
+    assert_true ("chainloader /EFI/Pop_OS/grubx64.efi" in config);
+    assert_false ("reboot" in config);
+    assert_false ("Evil" in config);
 }
 
 public static int main (string[] args) {

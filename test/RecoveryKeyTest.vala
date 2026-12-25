@@ -26,14 +26,15 @@ private void test_twenty_words_from_the_list () {
         var first = RecoveryKey.generate (path);
         var second = RecoveryKey.generate (path);
         var words = first.split (" ");
-        assert (words.length == 20);
+        assert_cmpint (words.length, CompareOperator.EQ, 20);
         foreach (unowned string word in words) {
-            assert (word.has_prefix ("word"));
+            assert_true (word.has_prefix ("word"));
             var number = int.parse (word.substring (4));
-            assert (number >= 0 && number < 7776);
+            assert_cmpint (number, CompareOperator.GE, 0);
+            assert_cmpint (number, CompareOperator.LT, 7776);
         }
 
-        assert (first != second);
+        assert_true (first != second);
     } catch (Error e) {
         error ("%s", e.message);
     }
@@ -48,7 +49,7 @@ private void test_refuses_a_wrong_list () {
         RecoveryKey.generate (path);
         assert_not_reached ();
     } catch (Error e) {
-        assert (e is IOError.FAILED);
+        assert_true (e is IOError.FAILED);
     }
 
     FileUtils.unlink (path);
@@ -57,7 +58,7 @@ private void test_refuses_a_wrong_list () {
         RecoveryKey.generate (path);
         assert_not_reached ();
     } catch (Error e) {
-        assert (e is FileError.NOENT);
+        assert_true (e is FileError.NOENT);
     }
 }
 

@@ -1,4 +1,5 @@
-vala_files = [
+# Everything but the entry point, which the tests also build
+src_files = files(
     'Application.vala',
     'HostnameValidator.vala',
     'MainWindow.vala',
@@ -38,7 +39,12 @@ vala_files = [
     'Widgets/PartitionBlock.vala',
     'Widgets/PartitionMenu.vala',
     'Widgets/Terminal.vala',
-    'Widgets/VariantWidget.vala',
+    'Widgets/VariantWidget.vala'
+)
+
+vala_files = [
+    src_files,
+    files('Main.vala'),
     common_files,
 ]
 

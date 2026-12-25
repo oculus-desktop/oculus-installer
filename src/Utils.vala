@@ -20,6 +20,11 @@
  */
 
 namespace Utils {
+    // A variable so that tests can give the machine an id of their own
+    internal static string? machine_id_path = null;
+    // Where the medium says it has a desktop session to try
+    internal static string? desktop_session_path = null;
+
     private static string? pretty_name;
     private static string get_pretty_name () {
         if (pretty_name == null) {
@@ -71,7 +76,7 @@ namespace Utils {
 
     /** The "Try" option needs a desktop session on the medium; installer-only media do not have one. */
     public static bool can_try_desktop () {
-        return GLib.FileUtils.test ("/usr/share/wayland-sessions/pantheon-wayland.desktop", GLib.FileTest.EXISTS);
+        return GLib.FileUtils.test (desktop_session_path ?? "/usr/share/wayland-sessions/pantheon-wayland.desktop", GLib.FileTest.EXISTS);
     }
 
     private static void demo_mode () {
@@ -164,7 +169,7 @@ namespace Utils {
     private string? get_machine_id () {
         string machine_id;
         try {
-            FileUtils.get_contents ("/etc/machine-id", out machine_id);
+            FileUtils.get_contents (machine_id_path ?? "/etc/machine-id", out machine_id);
         } catch (FileError e) {
             warning ("%s", e.message);
             return null;

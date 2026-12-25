@@ -19,7 +19,7 @@ daemon_config = configuration_data()
 daemon_config.set_quoted('TARGET_IMGREF', get_option('target_imgref'))
 daemon_config_file = configure_file(
     input: 'Config.vala.in',
-    output: 'Config.vala',
+    output: 'DaemonConfig.vala',
     configuration: daemon_config
 )
 

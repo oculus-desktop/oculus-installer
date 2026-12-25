@@ -8,41 +8,41 @@ private void main (string[] args) {
     Test.init (ref args);
 
     Test.add_func ("/valid", () => {
-        assert (Utils.hostname_is_valid ("VaLiD-HoStNaMe"));
-        assert (Utils.hostname_is_valid ("50-name"));
-        assert (Utils.hostname_is_valid ("235235"));
-        assert (Utils.hostname_is_valid ("example.com"));
-        assert (Utils.hostname_is_valid ("VaLid.HoStNaMe"));
-        assert (Utils.hostname_is_valid ("123.456"));
+        assert_true (Utils.hostname_is_valid ("VaLiD-HoStNaMe"));
+        assert_true (Utils.hostname_is_valid ("50-name"));
+        assert_true (Utils.hostname_is_valid ("235235"));
+        assert_true (Utils.hostname_is_valid ("example.com"));
+        assert_true (Utils.hostname_is_valid ("VaLid.HoStNaMe"));
+        assert_true (Utils.hostname_is_valid ("123.456"));
     });
 
     Test.add_func ("/invalid", () => {
         // It is not empty
-        assert (!Utils.hostname_is_valid (""));
+        assert_false (Utils.hostname_is_valid (""));
 
         // It is 253 or fewer characters
-        assert (!Utils.hostname_is_valid ("foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo"));
+        assert_false (Utils.hostname_is_valid ("foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo.bar.baz.foo"));
 
         // It does not contain any characters outside of the alphanumeric range, except for `-` and `.`
-        assert (!Utils.hostname_is_valid ("asdf@fasd"));
-        assert (!Utils.hostname_is_valid ("@asdfl"));
-        assert (!Utils.hostname_is_valid ("asd f@"));
+        assert_false (Utils.hostname_is_valid ("asdf@fasd"));
+        assert_false (Utils.hostname_is_valid ("@asdfl"));
+        assert_false (Utils.hostname_is_valid ("asd f@"));
 
         // It does not start or end with `-` or `.`
-        assert (!Utils.hostname_is_valid ("-invalid-name"));
-        assert (!Utils.hostname_is_valid ("also-invalid-"));
-        assert (!Utils.hostname_is_valid (".invalid"));
-        assert (!Utils.hostname_is_valid ("invalid.name."));
+        assert_false (Utils.hostname_is_valid ("-invalid-name"));
+        assert_false (Utils.hostname_is_valid ("also-invalid-"));
+        assert_false (Utils.hostname_is_valid (".invalid"));
+        assert_false (Utils.hostname_is_valid ("invalid.name."));
 
         // Its labels (characters separated by `.`) are not empty.
-        assert (!Utils.hostname_is_valid ("empty..label"));
+        assert_false (Utils.hostname_is_valid ("empty..label"));
 
         // Its labels do not start or end with '-' or '.'
-        assert (!Utils.hostname_is_valid ("invalid.-starting.char"));
-        assert (!Utils.hostname_is_valid ("invalid.ending-.char"));
+        assert_false (Utils.hostname_is_valid ("invalid.-starting.char"));
+        assert_false (Utils.hostname_is_valid ("invalid.ending-.char"));
 
         // Its labels are 63 or fewer characters.
-        assert (!Utils.hostname_is_valid ("foo.label-is-way-to-longgggggggggggggggggggggggggggggggggggggggggggg.org"));
+        assert_false (Utils.hostname_is_valid ("foo.label-is-way-to-longgggggggggggggggggggggggggggggggggggggggggggg.org"));
     });
 
     Test.run ();

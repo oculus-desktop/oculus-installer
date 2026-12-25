@@ -21,13 +21,13 @@ void test_profile () {
 
 void test_centerline () {
     var line = new Centerline ();
-    assert (line.length > 500.0);
+    assert_cmpfloat (line.length, CompareOperator.GT, 500.0);
     near (line.theta_at (0), 0.0, 0.5, "theta at start");
     near (line.theta_at (line.length), ArmProfile.SPAN, 0.5, "theta at end");
     double previous = -1.0;
     for (int i = 0; i <= 50; i++) {
         double theta = line.theta_at (line.length * i / 50.0);
-        assert (theta >= previous);
+        assert_true (theta >= previous);
         previous = theta;
     }
 }
@@ -37,16 +37,17 @@ void test_guides () {
     double[] corners = { -660, -300, 660, 440, -660, 440 };
     for (int arm = 0; arm < 3; arm++) {
         var guide = new Guide (line, arm, corners[2 * arm], corners[2 * arm + 1]);
-        assert (guide.travel (Timeline.OFFSCREEN_MARGIN) > guide.lead_length);
+        assert_true (guide.travel (Timeline.OFFSCREEN_MARGIN) > guide.lead_length);
 
         // The path is continuous: neighbouring samples are close together
         double px, py, dx, dy, lx = 0, ly = 0;
         for (int i = 0; i <= 200; i++) {
             double sg = -guide.lead_length + guide.travel (0) * i / 200.0;
             guide.sample (sg, out px, out py, out dx, out dy);
-            assert (px == px && py == py); // not NaN
+            assert_true (px == px);
+            assert_true (py == py); // not NaN
             if (i > 0) {
-                assert (Math.hypot (px - lx, py - ly) < 40.0);
+                assert_cmpfloat (Math.hypot (px - lx, py - ly), CompareOperator.LT, 40.0);
             }
 
             lx = px;
@@ -63,7 +64,7 @@ void test_timeline () {
 
     near (Timeline.wordmark (0.0), 0.0, 1e-9, "wordmark at 0");
     near (Timeline.wordmark (Timeline.TOTAL), 1.0, 1e-9, "wordmark at end");
-    assert (Timeline.STILL <= Timeline.TOTAL);
+    assert_cmpfloat (Timeline.STILL, CompareOperator.LE, Timeline.TOTAL);
 }
 
 public int main (string[] args) {

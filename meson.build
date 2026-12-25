@@ -44,3 +44,27 @@ subdir('src')
 subdir('session')
 subdir('data')
 subdir('test')
+
+# The application and its daemon together, over a private bus with fake services and fake partitioning programs.
+# Declared here because it builds sources of both.
+installer_tests = executable(
+    'installer-test',
+    src_files,
+    common_files,
+    files(
+        'daemon/BootcBackend.vala',
+        'daemon/RecoveryKey.vala',
+        'daemon/DualBoot.vala',
+        'test/Support.vala',
+        'test/BackendTest.vala',
+        'test/GuiTest.vala',
+    ),
+    config_file,
+    daemon_config_file,
+    asresources,
+    dependencies: gui_dependencies + daemon_dependencies,
+    build_by_default: false,
+)
+
+test('Daemon against fake disks', installer_tests, args: ['backend'], timeout: 180)
+test('Wizard against the daemon', installer_tests, args: ['gui'], timeout: 180)

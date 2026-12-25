@@ -31,26 +31,32 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     public signal void on_error (InstallerDaemon.Error error);
 
     private const string POLKIT_ACTION = "com.oculusdesktop.installer.install";
-    private const string SYSROOT = "/mnt/sysroot";
+    // The paths are variables so that tests can put a directory of their own in place of the machine
+    internal static string SYSROOT = "/mnt/sysroot";
+    internal static string EFI_FIRMWARE_DIR = "/sys/firmware/efi";
+    internal static string CONTAINERS_DIR = "/var/lib/containers";
+    internal static string LOCALE_CONF = "/etc/locale.conf";
+    internal static string KEYMAPS_DIR = "/usr/lib/kbd/keymaps/xkb";
+    internal static string WORDLIST = RecoveryKey.WORDLIST;
     // The image is downloaded into a temporary directory on the new root filesystem (the live system's RAM is far
     // too small for it) and the directory is deleted once the system is deployed. Measured with os-image:latest
     // (Dec 2026): 4.2 GB compressed, 9.7 GB unpacked, 9.5 GiB deployed; the pull peaked at 13.7 GiB. Swap is zram
     // (zram-generator-defaults in the os-image), as on Fedora Workstation.
-    private const string SCRATCH_DIR = SYSROOT + "/.oculus-scratch";
+    private const string SCRATCH_NAME = "/.oculus-scratch";
     private const string ESP_TYPE_GUID = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
     private const string BASIC_DATA_TYPE_GUID = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7";
 
     // Smallest root partition, and the free space it needs before the download starts (pull peak plus deployment)
     private const uint64 ROOT_MIN_MIB = 28672;
-    private const uint64 REQUIRED_FREE_MIB = 24576;
-    private const string SIGNATURE_POLICY = "/etc/containers/policy.json";
-    private const string IMGREF_FILE = "/usr/lib/oculus-installer/imgref";
+    internal static uint64 REQUIRED_FREE_MIB = 24576;
+    internal static string SIGNATURE_POLICY = "/etc/containers/policy.json";
+    internal static string IMGREF_FILE = "/usr/lib/oculus-installer/imgref";
     private const string ROOT_MAPPER = "oculus-root";
-    private const string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
+    internal static string DEMO_MODE_FILE = "/run/oculus-live/demo-mode";
     private const uint64 EFI_MIB = 512;
     private const uint64 BOOT_MIB = 1024;
-    private const string SECURE_BOOT_VAR = "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
-    private const string KEY_DIR = "/run/oculus-installer";
+    internal static string SECURE_BOOT_VAR = "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
+    internal static string KEY_DIR = "/run/oculus-installer";
     private const ulong IOC_OPAL_GET_STATUS = 0x800870ECUL;
     private const uint32 OPAL_FL_SUPPORTED = 0x1;
     private const uint32 OPAL_FL_LOCKING_ENABLED = 0x4;
@@ -63,7 +69,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     // ------------------------------------------------------------------ D-Bus API
 
     public InstallerDaemon.PartitionTable bootloader_detect () throws GLib.Error {
-        if (GLib.FileUtils.test ("/sys/firmware/efi", GLib.FileTest.IS_DIR)) {
+        if (GLib.FileUtils.test (EFI_FIRMWARE_DIR, GLib.FileTest.IS_DIR)) {
             return InstallerDaemon.PartitionTable.GPT;
         }
 
@@ -308,6 +314,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
                 end_sector = size / sector_size - 1,
                 sectors_used = PartitionUsage (),
                 current_lvm_volume_group = pv,
+                // Every string has to be set: D-Bus can't carry a null one, and the daemon crashed trying
+                os_id = "",
+                os_name = "",
+                os_id_like = "",
                 part_name = ""
             }
         };
@@ -378,7 +388,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
             throw new GLib.IOError.INVALID_ARGUMENT ("Invalid locale");
         }
 
-        GLib.FileUtils.set_contents ("/etc/locale.conf", "LANG=%s\n".printf (with_utf8_charset (locale)));
+        GLib.FileUtils.set_contents (LOCALE_CONF, "LANG=%s\n".printf (with_utf8_charset (locale)));
     }
 
     public void trigger_demo_mode () throws GLib.Error {
@@ -726,7 +736,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         try {
             string path = key_file.get_path ();
             // Made before the volume, because a self-encrypting drive takes it as its admin password
-            var words = RecoveryKey.generate ();
+            var words = RecoveryKey.generate (WORDLIST);
             if (!opal_available (device) || !format_on_drive (device, path, words)) {
                 run_checked ({ "cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file", path, device });
             }
@@ -769,7 +779,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         }
 
         foreach (unowned string name in names) {
-            if (GLib.FileUtils.test ("/usr/lib/kbd/keymaps/xkb/%s.map.gz".printf (name), GLib.FileTest.EXISTS)) {
+            if (GLib.FileUtils.test ("%s/%s.map.gz".printf (KEYMAPS_DIR, name), GLib.FileTest.EXISTS)) {
                 return name;
             }
         }
@@ -786,9 +796,9 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         // Left behind by an install that was interrupted, on a root partition that was not reformatted
         remove_scratch_dir ();
 
-        string tmp = SCRATCH_DIR + "/tmp";
-        GLib.DirUtils.create_with_parents (SCRATCH_DIR, 0700);
-        run_checked ({ "mount", "--bind", SCRATCH_DIR, SCRATCH_DIR });
+        string tmp = scratch_dir () + "/tmp";
+        GLib.DirUtils.create_with_parents (scratch_dir (), 0700);
+        run_checked ({ "mount", "--bind", scratch_dir (), scratch_dir () });
         scratch_mounted = true;
         GLib.DirUtils.create_with_parents (tmp, 0755);
         GLib.FileUtils.chmod (tmp, 01777);
@@ -799,26 +809,26 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private void remove_scratch () {
         string ignored;
         if (containers_mounted) {
-            run ({ "umount", "--recursive", "/var/lib/containers" }, null, out ignored);
+            run ({ "umount", "--recursive", CONTAINERS_DIR }, null, out ignored);
             containers_mounted = false;
         }
 
         if (scratch_mounted) {
             run ({ "umount", "--recursive", "/var/tmp" }, null, out ignored);
-            run ({ "umount", "--recursive", SCRATCH_DIR }, null, out ignored);
+            run ({ "umount", "--recursive", scratch_dir () }, null, out ignored);
             scratch_mounted = false;
             remove_scratch_dir ();
         }
     }
 
     private void remove_scratch_dir () {
-        if (!GLib.FileUtils.test (SCRATCH_DIR, GLib.FileTest.IS_DIR)) {
+        if (!GLib.FileUtils.test (scratch_dir (), GLib.FileTest.IS_DIR)) {
             return;
         }
 
         string output;
-        if (run ({ "rm", "--recursive", "--force", "--one-file-system", SCRATCH_DIR }, null, out output) != 0) {
-            emit_log (LogLevel.WARN, "Could not delete the temporary download directory %s: %s".printf (SCRATCH_DIR, output.strip ()));
+        if (run ({ "rm", "--recursive", "--force", "--one-file-system", scratch_dir () }, null, out output) != 0) {
+            emit_log (LogLevel.WARN, "Could not delete the temporary download directory %s: %s".printf (scratch_dir (), output.strip ()));
         }
     }
 
@@ -1011,7 +1021,7 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
         podman += "-v";
         podman += "/dev:/dev";
         podman += "-v";
-        podman += "/var/lib/containers:/var/lib/containers";
+        podman += CONTAINERS_DIR + ":/var/lib/containers";
         podman += "-v";
         podman += SYSROOT + ":/target";
 
@@ -1096,10 +1106,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
     private void pull_image (string imgref) throws GLib.Error {
         check_free_space ();
 
-        string storage = SCRATCH_DIR + "/containers";
+        string storage = scratch_dir () + "/containers";
         GLib.DirUtils.create_with_parents (storage, 0755);
-        GLib.DirUtils.create_with_parents ("/var/lib/containers", 0755);
-        run_checked ({ "mount", "--bind", storage, "/var/lib/containers" });
+        GLib.DirUtils.create_with_parents (CONTAINERS_DIR, 0755);
+        run_checked ({ "mount", "--bind", storage, CONTAINERS_DIR });
         containers_mounted = true;
 
         emit_log (LogLevel.INFO, "Downloading %s".printf (imgref));
@@ -1115,6 +1125,10 @@ public class InstallerDaemon.BootcBackend : GLib.Object {
 
             throw e;
         }
+    }
+
+    private static string scratch_dir () {
+        return SYSROOT + SCRATCH_NAME;
     }
 
     private bool scratch_mounted = false;
