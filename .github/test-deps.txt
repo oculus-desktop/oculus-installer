@@ -1,0 +1,3 @@
+# The smoke test starts the wizard, which reads these at run time
+gnome-settings-daemon
+gsettings-desktop-schemas
