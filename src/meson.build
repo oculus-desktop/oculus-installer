@@ -79,7 +79,7 @@ gui_dependencies = [
     xkbregistry_dep
 ]
 
-executable(meson.project_name(), vala_files, config_file,
+installer_exe = executable(meson.project_name(), vala_files, config_file,
            asresources,
            dependencies : gui_dependencies,
            install: true)

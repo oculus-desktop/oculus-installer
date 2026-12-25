@@ -55,3 +55,32 @@ splash_render = executable(
 )
 
 test('Splash render test', splash_render)
+
+recovery_key_test = executable(
+    'RecoveryKeyTest',
+    'RecoveryKeyTest.vala',
+    meson.project_source_root() / 'daemon' / 'RecoveryKey.vala',
+    dependencies: [glib_dep, gobject_dep, gio_dep],
+    build_by_default: false
+)
+
+test('Recovery key test', recovery_key_test)
+
+dual_boot_test = executable(
+    'DualBootTest',
+    'DualBootTest.vala',
+    meson.project_source_root() / 'daemon' / 'DualBoot.vala',
+    dependencies: [glib_dep, gobject_dep],
+    build_by_default: false
+)
+
+test('Dual boot test', dual_boot_test)
+
+test('Headless backend self test', installer_exe, args: ['--self-test'])
+
+test('Smoke test in --test mode', find_program('smoke.sh'),
+    args: [installer_exe],
+    env: ['GSETTINGS_BACKEND=memory'],
+    timeout: 60,
+    is_parallel: false
+)
