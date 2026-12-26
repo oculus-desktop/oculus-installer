@@ -149,11 +149,6 @@ namespace InstallerTests {
         return wait_page (window, typeof (Installer.TryInstallView));
     }
 
-    private void close (Gtk.Window window) {
-        window.destroy ();
-        run_for (50);
-    }
-
     private void choose_drive (Installer.MainWindow window) {
         var disks = wait_page (window, typeof (Installer.DiskView));
         wait_until (() => widgets (disks, typeof (Installer.DiskButton)).length == 3, "the drives");
@@ -266,7 +261,6 @@ namespace InstallerTests {
         click (success, "Shut Down");
         assert_cmpint (logind.reboots, CompareOperator.EQ, reboots + 1);
         assert_cmpint (logind.power_offs, CompareOperator.EQ, power_offs + 1);
-        close (window);
     }
 
     /* Up to the button that starts an install the registry will refuse */
@@ -294,7 +288,6 @@ namespace InstallerTests {
         wait_until (() => page (window) is ErrorView, "the error");
         click (page (window), "Try Installing Again");
         wait_page (window, typeof (Installer.TryInstallView));
-        close (window);
     }
 
     private void test_failed_install () {
@@ -324,8 +317,6 @@ namespace InstallerTests {
 
         click (progress_log, "Try Installing Again");
         wait_page (window, typeof (Installer.TryInstallView));
-        close (window);
-        Utils.desktop_session_path = "/nonexistent";
     }
 
     private void test_offline () {
@@ -344,7 +335,6 @@ namespace InstallerTests {
         assert_true ("Not connected" in text_of (network));
         click (network, "Cancel Installation");
         wait_page (window, typeof (Installer.TryInstallView));
-        close (window);
     }
 
     private Gtk.Popover menu_of (Gtk.Widget view, string device) {
@@ -455,7 +445,6 @@ namespace InstallerTests {
         wait_page (window, typeof (Installer.PartitioningView));
         wait_until (() => button (view, "Next").sensitive == false, "the choices to be forgotten");
         wait_until (() => widgets (view, typeof (Installer.DiskBar)).length > 4, "the drives again");
-        close (window);
     }
 
     private const string PROPOSED = """{"blockdevices":[
@@ -497,7 +486,6 @@ namespace InstallerTests {
         wait_until (() => "LUKS volume was decrypted" in text_of (menu), "the decrypted volume");
         assert_cmpint (view.luks.size, CompareOperator.EQ, 1);
         wait_until (() => widgets (view, typeof (Installer.DiskBar)).length == 2, "its file system");
-        holder.destroy ();
     }
 
     private void test_custom_install () {
@@ -522,7 +510,6 @@ namespace InstallerTests {
         wait_page (window, typeof (SuccessView));
         assert_true ("mkfs.btrfs --force --label oculus-root /dev/oculustest0p3" in calls ());
         assert_false ("sgdisk" in calls ());
-        close (window);
     }
 
     private void test_without_boot_partition () {
@@ -552,7 +539,6 @@ namespace InstallerTests {
         wait_until (() => bar.fraction > 0, "the pretend progress");
         assert_true ("Partitioning Drive" in text_of (progress));
         assert_cmpstr (calls (), CompareOperator.EQ, "");
-        holder.destroy ();
     }
 
     private void test_names () {
@@ -682,26 +668,38 @@ namespace InstallerTests {
         splash.fade_out_and_close ();
         splash.fade_out_and_close ();
         run_for (100);
+    }
+
+    /* The machine as it was, and a wizard that has not been told anything yet */
+    private void set_up_gui (void* fixture) {
+        set_up_machine ();
+        put (path_in ("run/demo-mode"), "");
+        unowned var configuration = Configuration.get_default ();
+        configuration.country = null;
+        configuration.mounts = null;
+        configuration.luks = null;
+        configuration.tpm_unlock = false;
+        configuration.encryption_password = null;
+    }
+
+    /* Closes every window a case opened and puts the application's switches back */
+    private void tear_down_gui (void* fixture) {
+        var toplevels = Gtk.Window.get_toplevels ();
+        var windows = new GenericArray<Gtk.Window> ();
+        for (uint i = 0; i < toplevels.get_n_items (); i++) {
+            windows.add ((Gtk.Window) toplevels.get_item (i));
+        }
+        for (uint i = 0; i < windows.length; i++) {
+            windows[i].destroy ();
+        }
+        run_for (50);
+
+        Installer.App.test_mode = false;
+        Installer.App.no_splash = false;
+        Utils.desktop_session_path = "/nonexistent";
         Gtk.Settings.get_default ().gtk_enable_animations = true;
+        tear_down_machine ();
     }
-
-    private void gui_case (string name, owned Scenario scenario) {
-        Test.add_data_func (name, () => {
-            reset_machine ();
-            put (path_in ("run/demo-mode"), "");
-            FileUtils.remove (path_in ("secureboot"));
-            unowned var configuration = Configuration.get_default ();
-            configuration.country = null;
-            configuration.mounts = null;
-            configuration.luks = null;
-            configuration.tpm_unlock = false;
-            configuration.encryption_password = null;
-            scenario ();
-            Installer.App.test_mode = false;
-        });
-    }
-
-    private delegate void Scenario ();
 
     private void add_gui_tests () {
         Utils.desktop_session_path = "/nonexistent";
@@ -717,18 +715,20 @@ namespace InstallerTests {
         Adw.init ();
         Granite.init ();
 
+        var suite = new TestSuite ("gui");
         // First: the application itself, before any page has been made
-        gui_case ("/gui/application", test_application);
-        gui_case ("/gui/install-on-a-whole-drive", test_install_on_a_whole_drive);
-        gui_case ("/gui/retry-at-once", test_retry_at_once);
-        gui_case ("/gui/failed-install", test_failed_install);
-        gui_case ("/gui/offline", test_offline);
-        gui_case ("/gui/choosing-partitions", test_choosing_partitions);
-        gui_case ("/gui/proposed-and-encrypted-partitions", test_installing_on_chosen_partitions);
-        gui_case ("/gui/install-on-chosen-partitions", test_custom_install);
-        gui_case ("/gui/pages-on-their-own", test_without_boot_partition);
-        gui_case ("/gui/names", test_names);
-        gui_case ("/gui/splash-without-motion", test_splash_without_motion);
+        suite.add (new TestCase ("application", set_up_gui, (fixture) => test_application (), tear_down_gui));
+        suite.add (new TestCase ("install-on-a-whole-drive", set_up_gui, (fixture) => test_install_on_a_whole_drive (), tear_down_gui));
+        suite.add (new TestCase ("retry-at-once", set_up_gui, (fixture) => test_retry_at_once (), tear_down_gui));
+        suite.add (new TestCase ("failed-install", set_up_gui, (fixture) => test_failed_install (), tear_down_gui));
+        suite.add (new TestCase ("offline", set_up_gui, (fixture) => test_offline (), tear_down_gui));
+        suite.add (new TestCase ("choosing-partitions", set_up_gui, (fixture) => test_choosing_partitions (), tear_down_gui));
+        suite.add (new TestCase ("proposed-and-encrypted-partitions", set_up_gui, (fixture) => test_installing_on_chosen_partitions (), tear_down_gui));
+        suite.add (new TestCase ("install-on-chosen-partitions", set_up_gui, (fixture) => test_custom_install (), tear_down_gui));
+        suite.add (new TestCase ("pages-on-their-own", set_up_gui, (fixture) => test_without_boot_partition (), tear_down_gui));
+        suite.add (new TestCase ("names", set_up_gui, (fixture) => test_names (), tear_down_gui));
+        suite.add (new TestCase ("splash-without-motion", set_up_gui, (fixture) => test_splash_without_motion (), tear_down_gui));
+        TestSuite.get_root ().add_suite ((owned) suite);
         Test.add_func ("/gui/shutdown-in-test-mode", test_shutdown_in_test_mode);
     }
 }

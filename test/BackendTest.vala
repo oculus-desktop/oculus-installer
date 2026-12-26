@@ -500,18 +500,28 @@ namespace InstallerTests {
         assert_cmpstr (slurp (path_in ("run/demo-mode")), CompareOperator.EQ, "1\n");
     }
 
+    private void set_up_backend (void* fixture) {
+        set_up_machine ();
+    }
+
+    private void tear_down_backend (void* fixture) {
+        tear_down_machine ();
+    }
+
     private void add_backend_tests () {
         listen ();
-        GLib.Test.add_func ("/backend/machine-facts", () => { reset_machine (); test_machine_facts (); });
-        GLib.Test.add_func ("/backend/other-systems", () => { reset_machine (); test_disks_name_other_systems (); });
-        GLib.Test.add_func ("/backend/default-layout", () => { reset_machine (); test_default_layout (); });
-        GLib.Test.add_func ("/backend/security-chip", () => { reset_machine (); test_security_chip (); });
-        GLib.Test.add_func ("/backend/password", () => { reset_machine (); test_password (); });
-        GLib.Test.add_func ("/backend/custom-layout", () => { reset_machine (); test_custom_layout (); });
-        GLib.Test.add_func ("/backend/failures", () => { reset_machine (); test_failures (); });
-        GLib.Test.add_func ("/backend/refusals", () => { reset_machine (); test_refusals (); });
-        GLib.Test.add_func ("/backend/busy", () => { reset_machine (); test_busy (); });
-        GLib.Test.add_func ("/backend/decrypt", () => { reset_machine (); test_decrypt (); });
-        GLib.Test.add_func ("/backend/demo-mode", () => { reset_machine (); test_demo_mode (); });
+        var suite = new TestSuite ("backend");
+        suite.add (new TestCase ("machine-facts", set_up_backend, (fixture) => test_machine_facts (), tear_down_backend));
+        suite.add (new TestCase ("other-systems", set_up_backend, (fixture) => test_disks_name_other_systems (), tear_down_backend));
+        suite.add (new TestCase ("default-layout", set_up_backend, (fixture) => test_default_layout (), tear_down_backend));
+        suite.add (new TestCase ("security-chip", set_up_backend, (fixture) => test_security_chip (), tear_down_backend));
+        suite.add (new TestCase ("password", set_up_backend, (fixture) => test_password (), tear_down_backend));
+        suite.add (new TestCase ("custom-layout", set_up_backend, (fixture) => test_custom_layout (), tear_down_backend));
+        suite.add (new TestCase ("failures", set_up_backend, (fixture) => test_failures (), tear_down_backend));
+        suite.add (new TestCase ("refusals", set_up_backend, (fixture) => test_refusals (), tear_down_backend));
+        suite.add (new TestCase ("busy", set_up_backend, (fixture) => test_busy (), tear_down_backend));
+        suite.add (new TestCase ("decrypt", set_up_backend, (fixture) => test_decrypt (), tear_down_backend));
+        suite.add (new TestCase ("demo-mode", set_up_backend, (fixture) => test_demo_mode (), tear_down_backend));
+        TestSuite.get_root ().add_suite ((owned) suite);
     }
 }

@@ -3,23 +3,51 @@
  * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
  */
 
-private string efi_partition (string[] files) {
+// The mounted EFI partition of the case that is running
+private string root;
+
+private void set_up (void* fixture) {
     try {
-        var root = DirUtils.make_tmp ("esp-XXXXXX");
+        root = DirUtils.make_tmp ("esp-XXXXXX");
+    } catch (Error e) {
+        error ("%s", e.message);
+    }
+}
+
+private void remove_tree (string path) {
+    if (FileUtils.test (path, FileTest.IS_DIR)) {
+        try {
+            var dir = Dir.open (path);
+            unowned string? name;
+            while ((name = dir.read_name ()) != null) {
+                remove_tree (Path.build_filename (path, name));
+            }
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+    }
+
+    assert_cmpint (FileUtils.remove (path), CompareOperator.EQ, 0);
+}
+
+private void tear_down (void* fixture) {
+    remove_tree (root);
+}
+
+private void efi_partition (string[] files) {
+    try {
         foreach (unowned string file in files) {
             var path = Path.build_filename (root, file);
             assert_cmpint (DirUtils.create_with_parents (Path.get_dirname (path), 0700), CompareOperator.EQ, 0);
             FileUtils.set_contents (path, "");
         }
-
-        return root;
     } catch (Error e) {
         error ("%s", e.message);
     }
 }
 
 private void test_finds_windows_and_linux () {
-    var root = efi_partition ({
+    efi_partition ({
         InstallerDaemon.DualBoot.WINDOWS_LOADER,
         "EFI/ubuntu/grubx64.efi",
         "EFI/ubuntu/shimx64.efi",
@@ -49,7 +77,6 @@ private void test_finds_windows_and_linux () {
 }
 
 private void test_empty_partition () {
-    var root = efi_partition ({});
     assert_cmpint (InstallerDaemon.DualBoot.find_systems (root, "ABCD-1234", false).length, CompareOperator.EQ, 0);
 }
 
@@ -70,8 +97,10 @@ private void test_menu_config () {
 
 public static int main (string[] args) {
     Test.init (ref args);
-    Test.add_func ("/dual-boot/find", test_finds_windows_and_linux);
-    Test.add_func ("/dual-boot/empty", test_empty_partition);
+    var suite = new TestSuite ("dual-boot");
+    suite.add (new TestCase ("find", set_up, (fixture) => test_finds_windows_and_linux (), tear_down));
+    suite.add (new TestCase ("empty", set_up, (fixture) => test_empty_partition (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) suite);
     Test.add_func ("/dual-boot/menu", test_menu_config);
     return Test.run ();
 }

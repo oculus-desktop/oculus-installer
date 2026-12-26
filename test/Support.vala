@@ -179,7 +179,8 @@ namespace InstallerTests {
         public bool on_battery { get; set; default = true; }
     }
 
-    // Kept for the life of the process: taking the bus down under open connections ends the process
+    // Kept for the life of the process: taking the bus down under open connections ends the process, so it is only
+    // stopped once the tests are over
     private TestDBus bus;
     public FakePolkit polkit;
     public FakeLogind logind;
@@ -323,6 +324,25 @@ PATH="/dev/oculustest0p2" PKNAME="/dev/oculustest0" UUID="DDDD" PARTTYPE="0fc63d
  {"name":"oculustest2","path":"/dev/oculustest2","type":"disk","size":8000000000,"model":"Small Card","tran":"mmc","rm":true,"log-sec":512}
 ]}""";
 
+    /* Every case starts on a machine nothing has happened to yet */
+    private void set_up_machine () {
+        DirUtils.create (path_in ("firmware"), 0700);
+        reset_machine ();
+    }
+
+    /* Takes away what a case put on the machine or changed in the daemon */
+    private void tear_down_machine () {
+        InstallerDaemon.BootcBackend.REQUIRED_FREE_MIB = 1;
+        string[] leftovers = { "fs", "keymaps/de.map.gz", "keymaps/de-nodeadkeys.map.gz", "policy.json", "imgref",
+                               "secureboot", "locale.conf", "keys", "run", "go" };
+        foreach (unowned var leftover in leftovers) {
+            var file = File.new_for_path (path_in (leftover));
+            if (file.query_exists ()) {
+                remove_tree (file);
+            }
+        }
+    }
+
     private void isolate () {
         try {
             root = DirUtils.make_tmp ("installer-test-XXXXXX");
@@ -412,14 +432,17 @@ PATH="/dev/oculustest0p2" PKNAME="/dev/oculustest0" UUID="DDDD" PARTTYPE="0fc63d
 
         isolate ();
 
-        unowned var display = Environment.get_variable ("DISPLAY");
-        var saved_display = display != null ? display.dup () : null;
+        var saved_display = Environment.get_variable ("DISPLAY");
+        var saved_wayland_display = Environment.get_variable ("WAYLAND_DISPLAY");
         bus = new TestDBus (TestDBusFlags.NONE);
         bus.up ();
         // Never the real system bus
         Environment.set_variable ("DBUS_SYSTEM_BUS_ADDRESS", bus.get_bus_address (), true);
         if (saved_display != null) {
             Environment.set_variable ("DISPLAY", saved_display, true);
+        }
+        if (saved_wayland_display != null) {
+            Environment.set_variable ("WAYLAND_DISPLAY", saved_wayland_display, true);
         }
 
         // From here on only the fake programs can be found
@@ -443,6 +466,8 @@ PATH="/dev/oculustest0p2" PKNAME="/dev/oculustest0" UUID="DDDD" PARTTYPE="0fc63d
         }
 
         var status = Test.run ();
+        // down() waits for the daemon's bus connections to go, which they never do; stop() only ends the bus
+        bus.stop ();
         remove_tree (File.new_for_path (root));
         return status;
     }

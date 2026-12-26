@@ -3,25 +3,37 @@
  * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
  */
 
+// Where the word list of the case that is running is
+private string path;
+
+private void set_up (void* fixture) {
+    try {
+        FileUtils.close (FileUtils.open_tmp ("wordlist-XXXXXX", out path));
+    } catch (Error e) {
+        error ("%s", e.message);
+    }
+}
+
+private void tear_down (void* fixture) {
+    FileUtils.unlink (path);
+}
+
 // A stand-in for the OS's word list: "11111\tword0" lines, the layout of the EFF list
-private string word_list (int length) {
+private void write_word_list (int length) {
     var contents = new StringBuilder ();
     for (int i = 0; i < length; i++) {
         contents.append_printf ("%d\tword%d\n", 10000 + i, i);
     }
 
     try {
-        string path;
-        FileUtils.close (FileUtils.open_tmp ("wordlist-XXXXXX", out path));
         FileUtils.set_contents (path, contents.str);
-        return path;
     } catch (Error e) {
         error ("%s", e.message);
     }
 }
 
 private void test_twenty_words_from_the_list () {
-    var path = word_list (7776);
+    write_word_list (7776);
     try {
         var first = RecoveryKey.generate (path);
         var second = RecoveryKey.generate (path);
@@ -38,13 +50,11 @@ private void test_twenty_words_from_the_list () {
     } catch (Error e) {
         error ("%s", e.message);
     }
-
-    FileUtils.unlink (path);
 }
 
 // A short or missing list would make keys that are easy to guess
 private void test_refuses_a_wrong_list () {
-    var path = word_list (7775);
+    write_word_list (7775);
     try {
         RecoveryKey.generate (path);
         assert_not_reached ();
@@ -64,7 +74,9 @@ private void test_refuses_a_wrong_list () {
 
 public static int main (string[] args) {
     Test.init (ref args);
-    Test.add_func ("/recovery-key/words", test_twenty_words_from_the_list);
-    Test.add_func ("/recovery-key/wrong-list", test_refuses_a_wrong_list);
+    var suite = new TestSuite ("recovery-key");
+    suite.add (new TestCase ("words", set_up, (fixture) => test_twenty_words_from_the_list (), tear_down));
+    suite.add (new TestCase ("wrong-list", set_up, (fixture) => test_refuses_a_wrong_list (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) suite);
     return Test.run ();
 }
