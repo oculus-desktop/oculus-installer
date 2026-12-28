@@ -1,0 +1,41 @@
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
+- test: set up and tear down cases with GLib fixtures
+
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- fix: do not crash when "Try Installing Again" is pressed early
+
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- test: cover the daemon and the wizard against fake disks
+
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+- ci: release from a green main
+- test: install what the smoke test reads at run time in CI
+- test: cover recovery keys and boot entries; run tests in CI
+
+* Thu Dec 24 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- Encrypt the drive by default, unlocked by the security chip where possible
+
+* Sat Dec 19 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Word recovery keys; prefer the drive's own encryption
+
+* Thu Dec 17 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Fix the partition page crashing on large drives and drives with Windows partitions
+
+* Wed Dec 16 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Partition with the Disks page instead of GParted, encrypt custom layouts, start beside other systems
+
+* Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- Merge upstream elementary changes of 2026-12-09: Granite label deprecation fixes
+
+* Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Merge upstream elementary changes of 2026-12-08: drop X11 support
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.1.3); app IDs are com.oculusdesktop.*
+
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-2
+- Tag 27.0-1: wipe stale signatures on new partitions (fixes reinstall failing with "unknown filesystem type 'swap'")
+
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.1.3-1
+- Initial package from tag 27.0-1 (bootc backend replaces distinst)
+
