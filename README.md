@@ -1,7 +1,7 @@
 # Oculus Installer
 
-Installer for [Oculus Desktop](https://oculusdesktop.com/), a downstream fork of
-[elementary/installer](https://github.com/elementary/installer) (`main`). The `distinst` backend was replaced
+Installer for [Oculus Desktop](https://oculusdesktop.com/), which originated as
+[elementary/installer](https://github.com/elementary/installer), has been heavily modified and is now maintained by Oculus. The `distinst` backend was replaced
 with a Fedora `bootc` backend: the wizard partitions the target disk (optionally LUKS2 encrypted) and runs
 `bootc install to-filesystem` from the offline image embedded in the Live ISO. The installed system tracks
 `ghcr.io/oculus-desktop/os-image:latest`; users are created on first boot by `oculus-initial-setup`.
