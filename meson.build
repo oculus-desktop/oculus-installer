@@ -21,7 +21,7 @@ pangocairo_dep = dependency('pangocairo')
 m_dep = meson.get_compiler('c').find_library('m', required: false)
 gee_dep = dependency('gee-0.8')
 gio_dep = dependency('gio-2.0')
-granite_dep = dependency('granite-7', version: '>=7.7.0')
+granite_dep = dependency('granite-9', version: '>=9.0.0')
 adw_dep = dependency('libadwaita-1', version: '>=1.4.0')
 json_glib_dep = dependency('json-glib-1.0')
 libnm_dep = dependency('libnm')
@@ -29,7 +29,7 @@ xkbregistry_dep = dependency('xkbregistry')
 pwquality_dep = dependency('pwquality')
 pantheon_wayland_dep = dependency('pantheon-wayland-1')
 systemd_dep = dependency('systemd')
-switchboard_dep = dependency('switchboard-3')
+switchboard_dep = dependency('orbylissettings')
 
 asresources = gnome.compile_resources(
     'as-resources', 'data/' + meson.project_name() + '.gresource.xml',

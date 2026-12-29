@@ -63,7 +63,7 @@ public class ProgressView : Adw.NavigationPage {
             icon_name = "utilities-terminal-symbolic",
             tooltip_text = _("Show log")
         };
-        terminal_button.add_css_class (Granite.STYLE_CLASS_FLAT);
+        terminal_button.add_css_class ("flat");
 
         progressbar_label = new Gtk.Label (null) {
             xalign = 0

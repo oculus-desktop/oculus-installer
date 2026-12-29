@@ -45,7 +45,7 @@ public class Installer.Terminal : Gtk.Box {
             pixels_below_lines = 3,
             wrap_mode = Gtk.WrapMode.WORD
         };
-        view.remove_css_class (Granite.STYLE_CLASS_VIEW);
+        view.remove_css_class ("view");
 
         scrolled_window = new Gtk.ScrolledWindow () {
             child = view,
@@ -54,7 +54,7 @@ public class Installer.Terminal : Gtk.Box {
             hscrollbar_policy = NEVER,
             min_content_height = 120
         };
-        scrolled_window.add_css_class (Granite.STYLE_CLASS_TERMINAL);
+        scrolled_window.add_css_class ("terminal");
 
         append (scrolled_window);
 

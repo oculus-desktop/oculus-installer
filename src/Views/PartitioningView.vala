@@ -113,7 +113,7 @@ public class Installer.PartitioningView : AbstractInstallerView {
         load_spinner.start ();
 
         var load_label = new Gtk.Label (_("Getting the current configuration…"));
-        load_label.add_css_class (Granite.STYLE_CLASS_H2_LABEL);
+        load_label.add_css_class ("title-2");
 
         var load_box = new Gtk.Box (VERTICAL, 12) {
             hexpand = true,

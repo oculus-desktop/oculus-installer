@@ -48,7 +48,7 @@ public class VariantWidget : Gtk.Frame {
             mnemonic_widget = variant_listbox,
             wrap = true
         };
-        variant_title.add_css_class (Granite.STYLE_CLASS_H4_LABEL);
+        variant_title.add_css_class ("title-4");
 
         var header_box = new Gtk.HeaderBar () {
             hexpand = true,
@@ -62,7 +62,7 @@ public class VariantWidget : Gtk.Frame {
             top_bar_style = RAISED_BORDER
         };
         toolbarview.add_top_bar (header_box);
-        toolbarview.add_css_class (Granite.STYLE_CLASS_VIEW);
+        toolbarview.add_css_class ("view");
 
         variant_page = new Adw.NavigationPage (toolbarview, "");
 

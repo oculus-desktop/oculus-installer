@@ -21,7 +21,7 @@ public abstract class AbstractInstallerView : Adw.NavigationPage {
         title_area = new Gtk.Box (VERTICAL, 12) {
             valign = CENTER
         };
-        title_area.add_css_class (Granite.STYLE_CLASS_H2_LABEL);
+        title_area.add_css_class ("title-2");
 
         content_area = new Gtk.Box (VERTICAL, 24);
 

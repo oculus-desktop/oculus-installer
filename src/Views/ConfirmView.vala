@@ -29,7 +29,7 @@ public class Installer.ConfirmView : AbstractInstallerView {
             wrap = true,
             xalign = 0
         };
-        description_label.add_css_class (Granite.STYLE_CLASS_H3_LABEL);
+        description_label.add_css_class ("title-3");
 
         var erase_row = new DescriptionRow (
             Configuration.get_default ().mounts == null

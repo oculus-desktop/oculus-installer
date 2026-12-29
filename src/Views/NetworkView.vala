@@ -66,7 +66,7 @@ public class Installer.NetworkView : AbstractInstallerView {
         network_list = new Gtk.ListBox () {
             selection_mode = SINGLE
         };
-        network_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
+        network_list.add_css_class ("rich-list");
 
         var scrolled = new Gtk.ScrolledWindow () {
             child = network_list,
@@ -74,7 +74,7 @@ public class Installer.NetworkView : AbstractInstallerView {
             min_content_height = 160,
             vexpand = true
         };
-        scrolled.add_css_class (Granite.STYLE_CLASS_CARD);
+        scrolled.add_css_class ("card");
 
         password_entry = new Gtk.PasswordEntry () {
             show_peek_icon = true,

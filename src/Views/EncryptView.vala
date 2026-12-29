@@ -79,8 +79,8 @@ public class EncryptView : AbstractInstallerView {
         var message_box = new Gtk.ListBox () {
             selection_mode = BROWSE
         };
-        message_box.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        message_box.add_css_class (Granite.STYLE_CLASS_BACKGROUND);
+        message_box.add_css_class ("rich-list");
+        message_box.add_css_class ("background");
         message_box.append (protect_row);
         message_box.append (restart_row);
         message_box.append (keyboard_row);

@@ -69,8 +69,8 @@ public class Installer.CheckView : AbstractInstallerView {
             valign = CENTER,
             vexpand = true
         };
-        message_box.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
-        message_box.add_css_class (Granite.STYLE_CLASS_BACKGROUND);
+        message_box.add_css_class ("rich-list");
+        message_box.add_css_class ("background");
 
         title_area.append (image);
         title_area.append (title_label);

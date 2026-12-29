@@ -55,7 +55,7 @@ public class RecoveryKeyView : AbstractInstallerView {
         }
 
         var key_card = new Gtk.Box (VERTICAL, 0);
-        key_card.add_css_class (Granite.STYLE_CLASS_CARD);
+        key_card.add_css_class ("card");
         key_card.append (key_grid);
 
         var saved_check = new Gtk.CheckButton.with_label (_("I have saved the recovery key"));
